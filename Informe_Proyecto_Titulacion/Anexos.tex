@@ -1,0 +1,777 @@
+\renewcommand{\appendixname}{Anexos}
+\appendix
+
+
+\newpage \rojo{Los anexos agrupan el material técnico complementario que, por su extensión o densidad de datos, interrumpiría la fluidez narrativa de los capítulos principales. \textbf{Regla metodológica ineludible:} Todo documento, tabla, fragmento de código, plano o catálogo incluido en esta sección debe ser mencionado, referenciado o descrito explícitamente dentro del cuerpo principal del informe (por ejemplo: "El detalle de la parametrización de los sensores se encuentra en el Anexo B"). Si un anexo no es citado en el texto principal, se asume que carece de aporte argumentativo para el proyecto de título y debe ser eliminado.}
+
+\chapter{Definiciones, Acrónimos y Abreviaturas}\label{definiciones}
+
+
+\azul{Este apartado funciona como un glosario unificado. Permite homologar el lenguaje para que cualquier profesional o miembro de la comisión evaluadora comprenda la terminología técnica empleada en el documento.}
+
+\section{Definiciones}
+\azul{Listado alfabético de los conceptos técnicos especializados.}
+
+\moradoc{Ejemplo: 
+	\begin{itemize}
+		\item \textbf{Caudalímetro:} Instrumento de medición empleado para registrar el flujo volumétrico o másico de un fluido a través de un conducto.
+		\item \textbf{Microservicio:} Enfoque arquitectónico de software donde una aplicación se construye como un conjunto de pequeños servicios independientes.
+\end{itemize}}
+
+\section{Acrónimos y Abreviaturas}
+\azul{Desglose de las siglas utilizadas a lo largo del manuscrito.}
+
+\moradoc{Ejemplo:
+	\begin{itemize}
+		\item \textbf{API:} Interfaz de Programación de Aplicaciones (\textit{Application Programming Interface}).
+		\item \textbf{ASTM:} Sociedad Americana para Pruebas y Materiales (\textit{American Society for Testing and Materials}).
+		\item \textbf{PMBOK:} Guía de los Fundamentos para la Dirección de Proyectos (\textit{Project Management Body of Knowledge}).
+\end{itemize}}
+
+\chapter{Material Complementario y Configuraciones}\label{configuracion}
+
+Este anexo documenta el diccionario de datos de las 29 tablas del modelo relacional normalizado en Tercera Forma Normal (3FN) de la Sección~\ref{sec:datos} (Figura~\ref{fig:MR}), organizado en los cinco módulos definidos en la Tabla~\ref{tab:modulos_datos}. Las convenciones empleadas para interpretar claves, obligatoriedad y tipos de datos propuestos se detallan en la Sección~\ref{sec:convenciones_dd}.
+
+\section{Convenciones del diccionario}\label{sec:convenciones_dd}
+
+Para la lectura uniforme de las 29 tablas del diccionario de datos se aplican las siguientes convenciones:
+
+\begin{itemize}
+	\item \textbf{Clave:} \texttt{PK} identifica la clave primaria (cuando varias columnas de una misma tabla presentan \texttt{PK}, forman una clave primaria compuesta); \texttt{FK} identifica una clave foránea; \texttt{UQ} indica una restricción única simple; y \texttt{UQ1} representa una restricción única compuesta, donde las columnas marcadas con \texttt{UQ1} dentro de una misma tabla forman una sola restricción.
+	\item \textbf{Obligatoriedad:} ``Sí'' equivale a \texttt{NOT NULL}; ``No'' indica que el atributo admite valores nulos, y la descripción señala en qué caso ocurre.
+	\item \textbf{Tipos propuestos para PostgreSQL:} los identificadores generados usan \texttt{bigint}, salvo \texttt{ID\_\allowbreak{}Usuario} e \texttt{ID\_\allowbreak{}Cuenta} (y las claves foráneas que referencian a \texttt{perfil\_\allowbreak{}usuario}), que utilizan \texttt{uuid}; los datos de texto emplean \texttt{text}; los indicadores lógicos, \texttt{boolean}; las fechas y horas, \texttt{timestamptz}; \texttt{Anio} usa \texttt{smallint}; \texttt{Orden}, \texttt{Orden\_\allowbreak{}Seleccion}, \texttt{Numero\_\allowbreak{}Version} y \texttt{Numero\_\allowbreak{}Intento} emplean \texttt{integer}; los puntajes usan \texttt{numeric(5,2)}; y los valores enumerados se modelan como \texttt{text} con restricción \texttt{CHECK} que lista los valores permitidos.
+\end{itemize}
+
+\section{Módulo 1: Usuarios y gestión académica}
+
+Este módulo reúne nueve tablas vinculadas a la identidad de los usuarios, la validación de dominios institucionales y la gestión académica de carreras, asignaturas, secciones, invitaciones y asignaciones. A continuación se documentan las Tablas~\ref{tab:dd_perfil_usuario}, \ref{tab:dd_dominio_institucional}, \ref{tab:dd_carrera}, \ref{tab:dd_asignatura}, \ref{tab:dd_docente_asignatura}, \ref{tab:dd_seccion}, \ref{tab:dd_inscripcion}, \ref{tab:dd_asignacion_caso} y~\ref{tab:dd_respuesta_asignacion}.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{perfil\_\allowbreak{}usuario}}\label{tab:dd_perfil_usuario} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Usuario} & \texttt{uuid} & Sí & PK & Identificador único del perfil de usuario. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Cuenta} & \texttt{uuid} & No & UQ & Identificador único de la cuenta externa en el servicio de autenticación; es nulo hasta el primer ingreso del usuario. \\
+	\hline
+	\texttt{Nombre} & \texttt{text} & Sí & — & Nombre completo del usuario. \\
+	\hline
+	\texttt{Correo} & \texttt{text} & Sí & UQ & Correo electrónico único almacenado en minúsculas; su dominio determina la condición institucional frente a \texttt{dominio\_\allowbreak{}institucional}. \\
+	\hline
+	\texttt{Rol} & \texttt{text (CHECK)} & Sí & — & Rol asignado al usuario. Valores permitidos: \texttt{administrador}, \texttt{docente}, \texttt{estudiante}. \\
+	\hline
+	\texttt{Estado} & \texttt{text (CHECK)} & Sí & — & Estado operativo del perfil. Valores permitidos: \texttt{pendiente}, \texttt{activo}, \texttt{inactivo}. \\
+	\hline
+	\texttt{Creado\_\allowbreak{}en} & \texttt{timestamptz} & Sí & — & Fecha y hora de creación del perfil. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{dominio\_\allowbreak{}institucional}}\label{tab:dd_dominio_institucional} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{Dominio} & \texttt{text} & Sí & PK & Dominio de correo electrónico reconocido como institucional (en minúsculas); se relaciona con \texttt{perfil\_\allowbreak{}usuario} por el dominio del correo, sin clave foránea física. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{carrera}}\label{tab:dd_carrera} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Carrera} & \texttt{bigint} & Sí & PK & Identificador único de la carrera universitaria. \\
+	\hline
+	\texttt{Nombre} & \texttt{text} & Sí & UQ & Nombre único de la carrera. \\
+	\hline
+	\texttt{Activa} & \texttt{boolean} & Sí & — & Indica si la carrera está activa para admitir nuevas asignaturas o secciones. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{asignatura}}\label{tab:dd_asignatura} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Asignatura} & \texttt{bigint} & Sí & PK & Identificador único de la asignatura. \\
+	\hline
+	\texttt{Nombre} & \texttt{text} & Sí & — & Nombre de la asignatura. \\
+	\hline
+	\texttt{Codigo} & \texttt{text} & Sí & UQ1 & Código de la asignatura, único dentro de cada carrera (junto con \texttt{ID\_\allowbreak{}Carrera}). \\
+	\hline
+	\texttt{Activa} & \texttt{boolean} & Sí & — & Indica si la asignatura está activa para admitir nuevas secciones. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Carrera} & \texttt{bigint} & Sí & FK, UQ1 & Clave foránea a \texttt{carrera}; forma parte de la restricción única \texttt{UQ1} junto con \texttt{Codigo}. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{docente\_\allowbreak{}asignatura}}\label{tab:dd_docente_asignatura} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Asignatura} & \texttt{bigint} & Sí & PK, FK & Clave foránea a \texttt{asignatura}; conforma la clave primaria compuesta. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Docente} & \texttt{uuid} & Sí & PK, FK & Clave foránea a \texttt{perfil\_\allowbreak{}usuario} del docente asignado; conforma la clave primaria compuesta. \\
+	\hline
+	\texttt{Fecha\_\allowbreak{}Asignacion} & \texttt{timestamptz} & Sí & — & Fecha y hora en que se registra la asignación del docente a la asignatura. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{seccion}}\label{tab:dd_seccion} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Seccion} & \texttt{bigint} & Sí & PK & Identificador único de la sección académica. \\
+	\hline
+	\texttt{Nombre} & \texttt{text} & Sí & UQ1 & Nombre de la sección; único dentro del periodo y la asignatura (\texttt{UQ1}). \\
+	\hline
+	\texttt{Periodo} & \texttt{text} & Sí & UQ1 & Periodo académico de la sección; integra la restricción única \texttt{UQ1}. \\
+	\hline
+	\texttt{Activa} & \texttt{boolean} & Sí & — & Indica si la sección se encuentra activa. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Asignatura} & \texttt{bigint} & Sí & FK, UQ1 & Clave foránea a \texttt{asignatura}; integra la restricción única \texttt{UQ1} junto con \texttt{Nombre} y \texttt{Periodo}. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Creador} & \texttt{uuid} & Sí & FK & Clave foránea a \texttt{perfil\_\allowbreak{}usuario} del docente que creó la sección. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{inscripcion}}\label{tab:dd_inscripcion} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Seccion} & \texttt{bigint} & Sí & PK, FK & Clave foránea a \texttt{seccion}; conforma la clave primaria compuesta. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Estudiante} & \texttt{uuid} & Sí & PK, FK & Clave foránea a \texttt{perfil\_\allowbreak{}usuario} del estudiante; conforma la clave primaria compuesta. \\
+	\hline
+	\texttt{Estado} & \texttt{text (CHECK)} & Sí & — & Estado de la inscripción estudiantil. Valores permitidos: \texttt{invitada}, \texttt{activa}, \texttt{rechazada}, \texttt{retirada}. \\
+	\hline
+	\texttt{Fecha\_\allowbreak{}Invitacion} & \texttt{timestamptz} & Sí & — & Fecha y hora en que se emitió la invitación. \\
+	\hline
+	\texttt{Fecha\_\allowbreak{}Respuesta} & \texttt{timestamptz} & No & — & Fecha y hora de respuesta del estudiante o del retiro; es nula hasta responder. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Invitador} & \texttt{uuid} & Sí & FK & Clave foránea obligatoria a \texttt{perfil\_\allowbreak{}usuario} del docente que emitió la invitación. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{asignacion\_\allowbreak{}caso}}\label{tab:dd_asignacion_caso} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Asignacion} & \texttt{bigint} & Sí & PK & Identificador único de la asignación de un caso clínico a una sección. \\
+	\hline
+	\texttt{Modalidad} & \texttt{text (CHECK)} & Sí & — & Modalidad de la asignación. Valores permitidos: \texttt{obligatoria}, \texttt{voluntaria}. \\
+	\hline
+	\texttt{Fecha\_\allowbreak{}Apertura} & \texttt{timestamptz} & Sí & — & Fecha y hora de apertura para iniciar intentos ligados a la asignación. \\
+	\hline
+	\texttt{Fecha\_\allowbreak{}Cierre} & \texttt{timestamptz} & Sí & — & Fecha y hora de cierre de la asignación; debe ser posterior a \texttt{Fecha\_\allowbreak{}Apertura}. \\
+	\hline
+	\texttt{Creado\_\allowbreak{}en} & \texttt{timestamptz} & Sí & — & Fecha y hora de creación de la asignación. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Seccion} & \texttt{bigint} & Sí & FK, UQ1 & Clave foránea a \texttt{seccion}; integra la restricción única \texttt{UQ1} junto con \texttt{ID\_\allowbreak{}Caso}. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Caso} & \texttt{bigint} & Sí & FK, UQ1 & Clave foránea a \texttt{caso}; integra la restricción única \texttt{UQ1} junto con \texttt{ID\_\allowbreak{}Seccion}. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Asignador} & \texttt{uuid} & Sí & FK & Clave foránea a \texttt{perfil\_\allowbreak{}usuario} del docente que realizó la asignación. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{respuesta\_\allowbreak{}asignacion}}\label{tab:dd_respuesta_asignacion} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Asignacion} & \texttt{bigint} & Sí & PK, FK & Clave foránea a \texttt{asignacion\_\allowbreak{}caso} (solo modalidad \texttt{voluntaria}); conforma la clave primaria compuesta. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Estudiante} & \texttt{uuid} & Sí & PK, FK & Clave foránea a \texttt{perfil\_\allowbreak{}usuario} del estudiante con inscripción activa; conforma la clave primaria compuesta. \\
+	\hline
+	\texttt{Respuesta} & \texttt{text (CHECK)} & Sí & — & Respuesta del estudiante ante la asignación voluntaria. Valores permitidos: \texttt{aceptada}, \texttt{rechazada}. \\
+	\hline
+	\texttt{Fecha\_\allowbreak{}Respuesta} & \texttt{timestamptz} & Sí & — & Fecha y hora en que se registró la respuesta. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\section{Módulo 2: Casos clínicos y su contenido}
+
+Este módulo agrupa once tablas destinadas al catálogo de temas y competencias, los casos versionados, los hechos clínicos, sus formulaciones, las alternativas de decisión, sus vínculos y las guías clínicas con sus apartados citables. Su estructura se describe en las Tablas~\ref{tab:dd_tema_clinico}, \ref{tab:dd_caso}, \ref{tab:dd_caso_tema}, \ref{tab:dd_version_caso}, \ref{tab:dd_categoria_ficha}, \ref{tab:dd_hecho_clinico}, \ref{tab:dd_formulacion_hecho}, \ref{tab:dd_alternativa}, \ref{tab:dd_alternativa_hecho}, \ref{tab:dd_guia_clinica} y~\ref{tab:dd_apartado_guia}.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{tema\_\allowbreak{}clinico}}\label{tab:dd_tema_clinico} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Tema} & \texttt{bigint} & Sí & PK & Identificador único del tema clínico o competencia. \\
+	\hline
+	\texttt{Nombre} & \texttt{text} & Sí & UQ & Nombre único del tema o competencia. \\
+	\hline
+	\texttt{Tipo} & \texttt{text (CHECK)} & Sí & — & Tipo de elemento del catálogo. Valores permitidos: \texttt{tema}, \texttt{competencia}. \\
+	\hline
+	\texttt{Descripcion} & \texttt{text} & Sí & — & Descripción del tema clínico o competencia. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{caso}}\label{tab:dd_caso} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Caso} & \texttt{bigint} & Sí & PK & Identificador único del caso clínico. \\
+	\hline
+	\texttt{Archivado} & \texttt{boolean} & Sí & — & Indica si el caso clínico se encuentra archivado. \\
+	\hline
+	\texttt{Creado\_\allowbreak{}en} & \texttt{timestamptz} & Sí & — & Fecha y hora de creación del caso. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Autor} & \texttt{uuid} & Sí & FK & Clave foránea a \texttt{perfil\_\allowbreak{}usuario} del creador original del caso. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Asignatura} & \texttt{bigint} & No & FK & Clave foránea a \texttt{asignatura}; es nula si el caso es general. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{caso\_\allowbreak{}tema}}\label{tab:dd_caso_tema} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Caso} & \texttt{bigint} & Sí & PK, FK & Clave foránea a \texttt{caso}; conforma la clave primaria compuesta. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Tema} & \texttt{bigint} & Sí & PK, FK & Clave foránea a \texttt{tema\_\allowbreak{}clinico} que clasifica al caso; conforma la clave primaria compuesta. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{version\_\allowbreak{}caso}}\label{tab:dd_version_caso} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Version} & \texttt{bigint} & Sí & PK & Identificador único de la versión del caso clínico. \\
+	\hline
+	\texttt{Numero\_\allowbreak{}Version} & \texttt{integer} & Sí & UQ1 & Número correlativo de versión dentro del caso (\texttt{UQ1} junto con \texttt{ID\_\allowbreak{}Caso}). \\
+	\hline
+	\texttt{Estado} & \texttt{text (CHECK)} & Sí & — & Estado de la versión. Valores permitidos: \texttt{borrador}, \texttt{en\_\allowbreak{}revision}, \texttt{publicada}, \texttt{reemplazada}, \texttt{retirada}. \\
+	\hline
+	\texttt{Titulo} & \texttt{text} & Sí & — & Título de la versión del caso. \\
+	\hline
+	\texttt{Escenario} & \texttt{text} & Sí & — & Escenario clínico inicial presentado al estudiante al iniciar el intento. \\
+	\hline
+	\texttt{Objetivo} & \texttt{text} & Sí & — & Objetivo formativo de la versión del caso. \\
+	\hline
+	\texttt{Contexto\_\allowbreak{}Atencion} & \texttt{text} & Sí & — & Contexto de atención clínica en que ocurre el caso. \\
+	\hline
+	\texttt{Etapa\_\allowbreak{}Paciente} & \texttt{text} & Sí & — & Etapa clínica de la paciente virtual. \\
+	\hline
+	\texttt{Voz} & \texttt{text} & Sí & — & Perfil de voz utilizado para sintetizar las respuestas de la paciente. \\
+	\hline
+	\texttt{Dificultad} & \texttt{text (CHECK)} & Sí & — & Nivel de dificultad asignado a la versión. Valores permitidos: \texttt{basica}, \texttt{intermedia}, \texttt{avanzada}. \\
+	\hline
+	\texttt{Fecha\_\allowbreak{}Aprobacion} & \texttt{timestamptz} & No & — & Fecha y hora de aprobación por revisión docente; es nula hasta la aprobación. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Caso} & \texttt{bigint} & Sí & FK, UQ1 & Clave foránea a \texttt{caso}; integra la restricción única \texttt{UQ1} junto con \texttt{Numero\_\allowbreak{}Version}. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Autor} & \texttt{uuid} & Sí & FK & Clave foránea obligatoria a \texttt{perfil\_\allowbreak{}usuario} del autor de la versión. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Aprobador} & \texttt{uuid} & No & FK & Clave foránea a \texttt{perfil\_\allowbreak{}usuario} del docente revisor distinto del autor de la versión; es nula hasta la aprobación. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{categoria\_\allowbreak{}ficha}}\label{tab:dd_categoria_ficha} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Categoria} & \texttt{bigint} & Sí & PK & Identificador único de la categoría de la ficha clínica. \\
+	\hline
+	\texttt{Nombre} & \texttt{text} & Sí & UQ & Nombre único de la categoría. \\
+	\hline
+	\texttt{Orden} & \texttt{integer} & Sí & UQ & Posición única de ordenamiento de la categoría en la ficha. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{hecho\_\allowbreak{}clinico}}\label{tab:dd_hecho_clinico} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Hecho} & \texttt{bigint} & Sí & PK & Identificador único del hecho clínico de la ficha cerrada. \\
+	\hline
+	\texttt{Descripcion} & \texttt{text} & Sí & — & Descripción del hecho clínico. \\
+	\hline
+	\texttt{Importancia} & \texttt{text (CHECK)} & Sí & — & Relevancia evaluativa del hecho. Valores permitidos: \texttt{clave}, \texttt{secundaria}, \texttt{distractor}, \texttt{ruido}. \\
+	\hline
+	\texttt{Momento\_\allowbreak{}Revelacion} & \texttt{text (CHECK)} & Sí & — & Momento en que puede revelarse el hecho. Valores permitidos: \texttt{al\_\allowbreak{}inicio}, \texttt{espontaneo}, \texttt{al\_\allowbreak{}preguntar}, \texttt{al\_\allowbreak{}solicitar}. \\
+	\hline
+	\texttt{Orden} & \texttt{integer} & Sí & UQ1 & Orden del hecho dentro de la versión (\texttt{UQ1} junto con \texttt{ID\_\allowbreak{}Version}). \\
+	\hline
+	\texttt{ID\_\allowbreak{}Version} & \texttt{bigint} & Sí & FK, UQ1 & Clave foránea a \texttt{version\_\allowbreak{}caso}; integra la restricción única \texttt{UQ1} junto con \texttt{Orden}. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Categoria} & \texttt{bigint} & Sí & FK & Clave foránea a \texttt{categoria\_\allowbreak{}ficha} a la que pertenece el hecho. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Bloque\_\allowbreak{}Retro} & \texttt{bigint} & No & FK & Clave foránea a \texttt{bloque\_\allowbreak{}retro}; es nula si el hecho no tiene bloque asociado. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Competencia} & \texttt{bigint} & No & FK & Clave foránea a \texttt{tema\_\allowbreak{}clinico} con \texttt{Tipo} igual a \texttt{competencia}; es nula cuando no corresponde. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{formulacion\_\allowbreak{}hecho}}\label{tab:dd_formulacion_hecho} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Formulacion} & \texttt{bigint} & Sí & PK & Identificador único de la formulación asociada a un hecho. \\
+	\hline
+	\texttt{Respuesta\_\allowbreak{}Paciente} & \texttt{text} & Sí & — & Respuesta preescrita que entrega la paciente virtual. \\
+	\hline
+	\texttt{Pregunta\_\allowbreak{}Sugerida} & \texttt{text} & Sí & — & Pregunta sugerida que representa el hecho en la anamnesis. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Hecho} & \texttt{bigint} & Sí & FK & Clave foránea a \texttt{hecho\_\allowbreak{}clinico} al que pertenece la formulación. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{alternativa}}\label{tab:dd_alternativa} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Alternativa} & \texttt{bigint} & Sí & PK & Identificador único de la alternativa de diagnóstico o tratamiento. \\
+	\hline
+	\texttt{Tipo} & \texttt{text (CHECK)} & Sí & — & Categoría de decisión de la alternativa. Valores permitidos: \texttt{diagnostico}, \texttt{tratamiento}. \\
+	\hline
+	\texttt{Texto} & \texttt{text} & Sí & — & Texto descriptivo de la alternativa. \\
+	\hline
+	\texttt{Valoracion} & \texttt{text (CHECK)} & Sí & — & Valoración definida para la alternativa. Valores permitidos: \texttt{correcta}, \texttt{parcial}, \texttt{incorrecta}. \\
+	\hline
+	\texttt{Orden} & \texttt{integer} & Sí & UQ1 & Orden de la alternativa dentro de la versión (\texttt{UQ1} junto con \texttt{ID\_\allowbreak{}Version}). \\
+	\hline
+	\texttt{ID\_\allowbreak{}Version} & \texttt{bigint} & Sí & FK, UQ1 & Clave foránea a \texttt{version\_\allowbreak{}caso}; integra la restricción única \texttt{UQ1} junto con \texttt{Orden}. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Bloque\_\allowbreak{}Retro} & \texttt{bigint} & No & FK & Clave foránea a \texttt{bloque\_\allowbreak{}retro}; es nula si no tiene bloque asociado. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Competencia} & \texttt{bigint} & No & FK & Clave foránea a \texttt{tema\_\allowbreak{}clinico} con \texttt{Tipo} igual a \texttt{competencia}; es nula cuando no corresponde. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{alternativa\_\allowbreak{}hecho}}\label{tab:dd_alternativa_hecho} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Alternativa} & \texttt{bigint} & Sí & PK, FK & Clave foránea a \texttt{alternativa}; conforma la clave primaria compuesta. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Hecho} & \texttt{bigint} & Sí & PK, FK & Clave foránea a \texttt{hecho\_\allowbreak{}clinico}; conforma la clave primaria compuesta. \\
+	\hline
+	\texttt{Relacion} & \texttt{text (CHECK)} & Sí & — & Vínculo clínico entre el hecho y la alternativa. Valores permitidos: \texttt{sustenta}, \texttt{contradice}. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{guia\_\allowbreak{}clinica}}\label{tab:dd_guia_clinica} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Guia} & \texttt{bigint} & Sí & PK & Identificador único de la guía clínica de referencia. \\
+	\hline
+	\texttt{Titulo} & \texttt{text} & Sí & UQ1 & Título de la guía clínica; integra \texttt{UQ1} junto con \texttt{Organismo} y \texttt{Anio}. \\
+	\hline
+	\texttt{Organismo} & \texttt{text} & Sí & UQ1 & Organismo emisor de la guía; integra \texttt{UQ1} junto con \texttt{Titulo} y \texttt{Anio}. \\
+	\hline
+	\texttt{Anio} & \texttt{smallint} & Sí & UQ1 & Año de publicación de la guía; integra \texttt{UQ1} junto con \texttt{Titulo} y \texttt{Organismo}. \\
+	\hline
+	\texttt{Url\_\allowbreak{}Documento} & \texttt{text} & Sí & — & Enlace al archivo PDF original almacenado de la guía clínica. \\
+	\hline
+	\texttt{Activa} & \texttt{boolean} & Sí & — & Indica si la guía está activa para asociar nuevos bloques de retroalimentación. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Cargador} & \texttt{uuid} & Sí & FK & Clave foránea a \texttt{perfil\_\allowbreak{}usuario} del docente que cargó la guía. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{apartado\_\allowbreak{}guia}}\label{tab:dd_apartado_guia} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Apartado} & \texttt{bigint} & Sí & PK & Identificador único del apartado citable de una guía clínica. \\
+	\hline
+	\texttt{Codigo\_\allowbreak{}Seccion} & \texttt{text} & Sí & UQ1 & Código de sección dentro de la guía (\texttt{UQ1} junto con \texttt{ID\_\allowbreak{}Guia}). \\
+	\hline
+	\texttt{Titulo\_\allowbreak{}Apartado} & \texttt{text} & Sí & — & Título del apartado de la guía. \\
+	\hline
+	\texttt{Contenido\_\allowbreak{}Referencia} & \texttt{text} & Sí & — & Contenido de referencia utilizado como respaldo documental. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Guia} & \texttt{bigint} & Sí & FK, UQ1 & Clave foránea a \texttt{guia\_\allowbreak{}clinica}; integra la restricción única \texttt{UQ1} junto con \texttt{Codigo\_\allowbreak{}Seccion}. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\section{Módulo 3: Práctica del estudiante}
+
+Este módulo comprende cuatro tablas que registran la ejecución de cada simulación individual, sus interacciones por voz o texto, los hechos revelados y las alternativas seleccionadas por el estudiante. El detalle de \texttt{intento} y \texttt{interaccion} se presenta en las Tablas~\ref{tab:dd_intento} y~\ref{tab:dd_interaccion}. El diccionario de datos de \texttt{hecho\_revelado} y \texttt{decision\_estudiante} no está incluido en este anexo.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{intento}}\label{tab:dd_intento} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Intento} & \texttt{bigint} & Sí & PK & Identificador único del intento de resolución de un caso. \\
+	\hline
+	\texttt{Numero\_\allowbreak{}Intento} & \texttt{integer} & Sí & UQ1 & Número correlativo del intento para el estudiante y versión (\texttt{UQ1}). \\
+	\hline
+	\texttt{Estado} & \texttt{text (CHECK)} & Sí & — & Estado del intento. Valores permitidos: \texttt{en\_\allowbreak{}curso}, \texttt{finalizado}, \texttt{abandonado}. \\
+	\hline
+	\texttt{Fecha\_\allowbreak{}Inicio} & \texttt{timestamptz} & Sí & — & Fecha y hora de inicio del intento. \\
+	\hline
+	\texttt{Fecha\_\allowbreak{}Fin} & \texttt{timestamptz} & No & — & Fecha y hora de cierre del intento; es nula mientras está \texttt{en\_\allowbreak{}curso}. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Estudiante} & \texttt{uuid} & Sí & FK, UQ1 & Clave foránea a \texttt{perfil\_\allowbreak{}usuario} del estudiante; integra la restricción única \texttt{UQ1}. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Version} & \texttt{bigint} & Sí & FK, UQ1 & Clave foránea a \texttt{version\_\allowbreak{}caso} fijada al iniciar; integra la restricción única \texttt{UQ1}. \\
+	\hline
+	\texttt{ID\_\allowbreak{}Asignacion} & \texttt{bigint} & No & FK & Clave foránea a \texttt{asignacion\_\allowbreak{}caso}; es nula si corresponde a práctica libre. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.20\textwidth}|p{0.14\textwidth}|p{0.07\textwidth}|p{0.12\textwidth}|p{0.37\textwidth}|}
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Atributo} & \textbf{Tipo} & \textbf{Oblig.} & \textbf{Clave} & \textbf{Descripción} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Diccionario de datos: \texttt{interaccion}}\label{tab:dd_interaccion} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	\texttt{ID\_\allowbreak{}Interaccion} & \texttt{bigint} & Sí & PK & Identificador único de la interacción registrada en el intento. \\
+	\hline
+	\texttt{Orden} & \texttt{integer} & Sí & UQ1 & Número secuencial de la interacción dentro del intento (\texttt{UQ1} junto con \texttt{ID\_\allowbreak{}Intento}). \\
+	\hline
+	\texttt{Tipo} & \texttt{text (CHECK)} & Sí & — & Tipo de interacción. Valores permitidos: \texttt{pregunta}, \texttt{solicitud\_\allowbreak{}examen}. \\
+	\hline
+	\texttt{Texto\_\allowbreak{}Estudiante} & \texttt{text} & Sí & — & Pregunta escrita o transcrita, o solicitud de examen ingresada por el estudiante. \\
+	\hline
+\end{longtable}
+\endgroup

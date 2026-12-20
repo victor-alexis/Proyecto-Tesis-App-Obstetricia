@@ -1,0 +1,5 @@
+{
+  "latex-workshop.latex.outDir": "%DIR%/build",
+  "explorer.decorations.colors": false,
+  "explorer.decorations.badges": false
+}

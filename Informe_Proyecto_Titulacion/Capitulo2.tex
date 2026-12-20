@@ -1,0 +1,221 @@
+\chapter{Metodología de Trabajo: Arquitectura y Planificación}\label{metodologia}
+
+Este capítulo presenta la estrategia metodológica y la planificación del proyecto. Delimita el alcance del software, define los objetivos y organiza las actividades para desarrollarlo y evaluarlo. La Estructura de Desglose del Trabajo permite ordenar el alcance y sirve de base para planificar y controlar las actividades \cite[p.~84]{pmi2021pmbok}.
+
+\section{Alcance: Delimitación de la Intervención}
+
+El alcance delimita las funciones de la primera versión del software y los aspectos que quedan fuera del proyecto. Esta delimitación permite concentrar el desarrollo en las necesidades de la práctica autónoma de casos clínicos de Obstetricia.
+
+\subsection{Incluye el software}
+
+El equipo docente carga casos clínicos mediante fichas clínicas cerradas. Para cada caso, el docente define la información clínica y la respuesta correcta que sirve de referencia para la evaluación.
+
+La modalidad individual presenta un paciente virtual. El estudiante realiza la anamnesis por voz o texto, explora el caso mediante datos fijos, y decide un diagnóstico y un tratamiento. Al finalizar, el software entrega retroalimentación sobre los aciertos y las omisiones.
+
+La evaluación se realiza mediante reglas fijas. El motor de reglas determina el resultado de la decisión clínica; la inteligencia artificial se utiliza únicamente para la interacción conversacional con el paciente virtual. La retroalimentación se fundamenta en guías clínicas oficiales e identifica la guía que respalda cada recomendación.
+
+La modalidad colaborativa se considera una ampliación posible y solo se desarrolla si el tiempo disponible lo permite, una vez terminada la modalidad individual.
+
+\subsection{Queda fuera del alcance}
+
+La primera versión no contempla la conexión con sistemas clínicos reales, no reemplaza la práctica clínica presencial y no incluye casos de otras carreras de la salud. La ampliación a esas carreras puede considerarse como trabajo futuro.
+
+\section{Objetivos}\label{objetivos}
+
+Los objetivos expresan los resultados que orientan el trabajo y permiten organizar las actividades y tareas del proyecto \cite[p.~37]{hernandez2014metodologia}.
+
+\subsection{Objetivo General}
+
+Desarrollar un software para la práctica autónoma de casos clínicos de Obstetricia, con anamnesis por voz, evaluación basada en reglas y retroalimentación sustentada en evidencia clínica y validada por expertos, para fortalecer la toma de decisiones clínicas de los estudiantes de Obstetricia y Puericultura.
+
+\subsection{Objetivos Específicos}
+
+Los objetivos específicos se organizan según las fases de Concebir, Diseñar, Implementar y Operar (CDIO) \cite[p.~34]{crawley2014rethinking}.
+
+\begin{enumerate}
+	\item\label{oe1} \textbf{[Concebir]} Caracterizar los requerimientos pedagógicos y clínicos mediante reuniones de trabajo con el equipo docente y la revisión de guías clínicas oficiales, para especificar las fichas de los casos y los criterios de evaluación.
+	\item\label{oe2} \textbf{[Diseñar]} Diseñar la arquitectura del software y su motor de evaluación basado en reglas, a partir de los requerimientos y criterios definidos y mediante la documentación del flujo del caso y de las reglas de evaluación, para que la retroalimentación sea consistente y esté sustentada en evidencia clínica y validada por expertos.
+	\item\label{oe3} \textbf{[Implementar]} Desarrollar un prototipo funcional de casos clínicos con anamnesis por voz o texto, evaluación y retroalimentación, mediante ciclos iterativos de implementación y revisión con el equipo docente, para contar con una versión que los estudiantes puedan usar.
+	\item\label{oe4} \textbf{[Operar]} Evaluar el funcionamiento y la usabilidad del prototipo mediante pruebas del flujo completo y una encuesta de usabilidad y percepción aplicada a estudiantes de Obstetricia tras el uso del prototipo, para determinar si sirve como apoyo a la toma de decisiones clínicas.
+\end{enumerate}
+
+\section{Desglose de Actividades y Tareas}\label{s:actividades}
+
+El desglose organiza cada objetivo específico en actividades y cada actividad en tareas concretas, lo que facilita asignar y controlar el trabajo necesario para cumplir los objetivos \cite[p.~106]{pmi2021pmbok}.
+
+\noindent\textbf{Objetivo Específico 1 (Concebir): Caracterizar los requerimientos pedagógicos y clínicos mediante reuniones de trabajo con el equipo docente y la revisión de guías clínicas oficiales, para especificar las fichas de los casos y los criterios de evaluación.}
+
+\begin{itemize}
+	\item \textbf{Actividad 1.1: Identificación de los requerimientos del caso clínico.}
+	\begin{itemize}
+		\item \textit{Tarea 1.1.1:} Recopilar con el equipo docente los requerimientos pedagógicos y clínicos de los casos.
+		\item \textit{Tarea 1.1.2:} Registrar la estructura de la ficha clínica cerrada y la información que define cada caso.
+		\item \textit{Tarea 1.1.3:} Registrar la respuesta correcta que establece el docente para cada caso.
+	\end{itemize}
+	\item \textbf{Actividad 1.2: Especificación de los criterios de evaluación.}
+	\begin{itemize}
+		\item \textit{Tarea 1.2.1:} Definir los criterios para distinguir aciertos y omisiones en la respuesta del estudiante.
+		\item \textit{Tarea 1.2.2:} Documentar los requerimientos de retroalimentación basada en guías clínicas oficiales.
+	\end{itemize}
+\end{itemize}
+
+\noindent\textbf{Objetivo Específico 2 (Diseñar): Diseñar la arquitectura del software y su motor de evaluación basado en reglas, a partir de los requerimientos y criterios definidos y mediante la documentación del flujo del caso y de las reglas de evaluación, para que la retroalimentación sea consistente y esté sustentada en evidencia clínica y validada por expertos.}
+
+\begin{itemize}
+	\item \textbf{Actividad 2.1: Diseño de la arquitectura y del flujo del caso clínico.}
+	\begin{itemize}
+		\item \textit{Tarea 2.1.1:} Definir los componentes del software que gestionan los casos cargados por el docente y la práctica del estudiante.
+		\item \textit{Tarea 2.1.2:} Especificar el flujo desde la anamnesis y la exploración hasta la decisión clínica y la retroalimentación.
+	\end{itemize}
+	\item \textbf{Actividad 2.2: Diseño de la interacción y de las reglas de evaluación.}
+	\begin{itemize}
+		\item \textit{Tarea 2.2.1:} Definir las reglas fijas que comparan el diagnóstico y el tratamiento del estudiante con la respuesta definida por el docente.
+		\item \textit{Tarea 2.2.2:} Especificar cómo la interacción conversacional admite anamnesis por voz o texto y mantiene separada esa interacción de la decisión del motor de reglas.
+	\end{itemize}
+\end{itemize}
+
+\noindent\textbf{Objetivo Específico 3 (Implementar): Desarrollar un prototipo funcional de casos clínicos con anamnesis por voz o texto, evaluación y retroalimentación, mediante ciclos iterativos de implementación y revisión con el equipo docente, para contar con una versión que los estudiantes puedan usar.}
+
+\begin{itemize}
+	\item \textbf{Actividad 3.1: Implementación de la modalidad individual.}
+	\begin{itemize}
+		\item \textit{Tarea 3.1.1:} Implementar la carga y gestión de fichas clínicas cerradas por parte del docente.
+		\item \textit{Tarea 3.1.2:} Implementar la anamnesis con el paciente virtual mediante voz o texto.
+		\item \textit{Tarea 3.1.3:} Implementar la exploración con datos fijos y el ingreso de la decisión de diagnóstico y tratamiento.
+	\end{itemize}
+	\item \textbf{Actividad 3.2: Implementación de la evaluación y la retroalimentación.}
+	\begin{itemize}
+		\item \textit{Tarea 3.2.1:} Implementar las reglas fijas que evalúan la decisión del estudiante frente a la respuesta definida por el docente.
+		\item \textit{Tarea 3.2.2:} Presentar los aciertos y las omisiones del estudiante, comparándolos con la respuesta correcta definida por el docente y la evidencia clínica que la sustenta.
+	\end{itemize}
+\end{itemize}
+
+\noindent\textbf{Objetivo Específico 4 (Operar): Evaluar el funcionamiento y la usabilidad del prototipo mediante pruebas del flujo completo y una encuesta de usabilidad y percepción aplicada a estudiantes de Obstetricia tras el uso del prototipo, para determinar si sirve como apoyo a la toma de decisiones clínicas.}
+
+\begin{itemize}
+	\item \textbf{Actividad 4.1: Evaluación del prototipo con estudiantes de Obstetricia.}
+	\begin{itemize}
+		\item \textit{Tarea 4.1.1:} Comprobar el funcionamiento del flujo completo, desde el ingreso a la aplicación y la apertura del caso hasta la anamnesis, la exploración, la decisión y la retroalimentación.
+		\item \textit{Tarea 4.1.2:} Aplicar a estudiantes una encuesta de usabilidad y percepción, que incluya la comparación con los métodos tradicionales y la valoración de la retroalimentación.
+		\item \textit{Tarea 4.1.3:} Analizar los resultados de las pruebas y de la encuesta para valorar el funcionamiento y la usabilidad.
+	\end{itemize}
+\end{itemize}
+
+\section{Planificación Temporal}
+
+La planificación temporal relaciona las actividades del proyecto con su duración y con el orden en que se ejecutan. Para construirla, se asigna una duración en semanas a cada una de las siete actividades del desglose anterior y se define qué actividad debe terminar antes de que comience otra. Con esos datos se calcula la ruta crítica, que es la secuencia de actividades que determina la duración total del proyecto \cite[p.~192]{pmi2021pmbok}.
+
+La Tabla \ref{tab:caminocritico} presenta el cálculo. Cada fila indica la actividad, su predecesora, su duración y las semanas de inicio y término más tempranas y más tardías. La holgura es el número de semanas que una actividad puede retrasarse sin afectar la fecha final. Las actividades con holgura cero forman la ruta crítica.
+
+\begin{table}[hbt]
+	\centering
+	\scriptsize
+	\setlength{\tabcolsep}{2pt}
+	\caption{Matriz de cálculo del camino crítico para la planificación temporal.}
+	\label{tab:caminocritico}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{lcccccccc}
+		\toprule
+		& & & \multicolumn{2}{c}{\textbf{Inicio (semana)}} & \multicolumn{2}{c}{\textbf{Término (semana)}} & & \\
+		\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+		\textbf{Actividad} & \textbf{Predecesora} & \textbf{Duración (sem.)} & \textbf{Temprano} & \textbf{Tardío} & \textbf{Temprano} & \textbf{Tardío} & \textbf{Holgura total} & \textbf{Crítica} \\
+		\midrule
+		1.1 Identificación de requerimientos & --- & 3 & 1 & 1 & 3 & 3 & 0 & Sí \\
+		1.2 Criterios de evaluación & 1.1 & 2 & 4 & 8 & 5 & 9 & 4 & No \\
+		2.1 Arquitectura y flujo del caso & 1.1 & 3 & 4 & 4 & 6 & 6 & 0 & Sí \\
+		2.2 Interacción y reglas de evaluación & 1.2 y 2.1 & 3 & 7 & 10 & 9 & 12 & 3 & No \\
+		3.1 Implementación de la modalidad individual & 2.1 & 6 & 7 & 7 & 12 & 12 & 0 & Sí \\
+		3.2 Implementación de evaluación y retroalimentación & 2.2 y 3.1 & 4 & 13 & 13 & 16 & 16 & 0 & Sí \\
+		4.1 Evaluación con estudiantes & 3.2 & 6 & 17 & 17 & 22 & 22 & 0 & Sí \\
+		\bottomrule
+	\end{tabular}}
+\end{table}
+
+La Tabla \ref{tab:caminocritico} muestra que las actividades 1.1, 2.1, 3.1, 3.2 y 4.1 no tienen holgura. Por lo tanto, un retraso en cualquiera de ellas retrasa el término del proyecto. En cambio, las actividades 1.2 y 2.2 tienen una holgura de cuatro y tres semanas, respectivamente, y pueden ajustarse sin cambiar la fecha final.
+
+La planificación considera que la semana 1 corresponde a la semana del 23 de noviembre de 2026 y la semana 22 a la del 19 de abril de 2027. El desarrollo del software comienza en la semana 7, a inicios de enero de 2027, y la primera versión de prueba queda lista al término de la actividad 3.2, en la semana 16, en marzo de 2027. Las seis semanas finales se dedican a la evaluación con estudiantes. Estos plazos son estimaciones iniciales y se revisan en las reuniones con el profesor guía y la profesora co-guía.
+
+\subsection{Carta Gantt}\label{sec:gantt}
+
+La Figura \ref{fig:gantt} muestra la Carta Gantt del proyecto, con las siete actividades distribuidas en 22 semanas. Las barras de color más oscuro corresponden a las actividades de la ruta crítica y las barras de color claro a las actividades con holgura. Se observa que el diseño de la interacción y las reglas de evaluación (2.2) avanza en paralelo con la implementación de la modalidad individual (3.1), y que la evaluación con estudiantes (4.1) comienza solo cuando termina la implementación de la evaluación y la retroalimentación (3.2).
+
+\begin{figure}[hbt]
+\centering
+\begin{tikzpicture}[x=0.485cm,y=-0.82cm,font=\footnotesize]
+	\definecolor{ganttdark}{RGB}{31,56,100}
+	\definecolor{ganttlight}{RGB}{157,195,230}
+	% Grilla de semanas
+	\draw[step=1,gray!55,densely dotted] (0,2) grid (22,9);
+	\draw[black] (0,0) rectangle (22,9);
+	% Encabezado de meses
+	\draw (0,0) rectangle (2,1) node[midway] {Nov};
+	\draw (2,0) rectangle (6,1) node[midway] {Dic};
+	\draw (6,0) rectangle (10,1) node[midway] {Ene};
+	\draw (10,0) rectangle (14,1) node[midway] {Feb};
+	\draw (14,0) rectangle (19,1) node[midway] {Mar};
+	\draw (19,0) rectangle (22,1) node[midway] {Abr};
+	% Números de semana
+	\foreach \w in {1,...,22} {
+		\draw (\w-1,1) rectangle (\w,2);
+		\node at (\w-0.5,1.5) {\w};
+	}
+	% Etiquetas de actividades
+	\node[anchor=east] at (-0.2,2.5) {1.1 Requerimientos del caso};
+	\node[anchor=east] at (-0.2,3.5) {1.2 Criterios de evaluación};
+	\node[anchor=east] at (-0.2,4.5) {2.1 Arquitectura y flujo};
+	\node[anchor=east] at (-0.2,5.5) {2.2 Interacción y reglas};
+	\node[anchor=east] at (-0.2,6.5) {3.1 Modalidad individual};
+	\node[anchor=east] at (-0.2,7.5) {3.2 Evaluación y retroalimentación};
+	\node[anchor=east] at (-0.2,8.5) {4.1 Evaluación con estudiantes};
+	% Barras
+	\fill[ganttdark]  (0,2.20) rectangle (3,2.80);
+	\fill[ganttlight] (3,3.20) rectangle (5,3.80);
+	\fill[ganttdark]  (3,4.20) rectangle (6,4.80);
+	\fill[ganttlight] (6,5.20) rectangle (9,5.80);
+	\fill[ganttdark]  (6,6.20) rectangle (12,6.80);
+	\fill[ganttdark]  (12,7.20) rectangle (16,7.80);
+	\fill[ganttdark]  (16,8.20) rectangle (22,8.80);
+	% Flechas de precedencia entre actividades
+	\draw[-latex,thin] (3,2.80) -- (3,3.20);
+	\draw[-latex,thin] (2.75,2.80) -- (2.75,4.00) -- (3,4.00);
+	\draw[-latex,thin] (6,4.80) -- (6,5.20);
+	\draw[-latex,thin] (6,4.80) -- (6,6.20);
+	\draw[-latex,thin] (12,6.80) -- (12,7.20);
+	\draw[-latex,thin] (16,7.80) -- (16,8.20);
+	\draw[-latex,thin] (9,5.80) -- (9,7.50) -- (12,7.50);
+\end{tikzpicture}
+\caption{Carta Gantt del proyecto, con las actividades en semanas. Las barras oscuras forman la ruta crítica.}
+\label{fig:gantt}
+\end{figure}
+
+\section{Análisis de Viabilidad del Proyecto}
+
+\subsection{Viabilidad Técnica y Tecnológica}
+
+\subsubsection*{Disponibilidad de Recursos y Tecnologías}
+
+El desarrollo requiere equipos de cómputo, acceso a internet y recursos de software que permitan diseñar, implementar y probar el prototipo. También requiere acceso a las guías clínicas oficiales que fundamentan los casos y la retroalimentación. La disponibilidad concreta de estos recursos se confirma durante el desarrollo.
+
+\subsubsection*{Competencias Técnicas del Equipo}
+
+El equipo está formado por estudiantes de Ingeniería Civil en Informática, cuyas competencias permiten abordar el diseño y desarrollo del software. La profesora co-guía de Obstetricia aporta asesoría clínica para revisar que los casos, las respuestas correctas y la retroalimentación sean pertinentes.
+
+\subsubsection*{Escalabilidad del Prototipo}
+
+El prototipo se enfoca inicialmente en casos de Obstetricia y Puericultura. Su organización por casos y módulos permite considerar, como trabajo futuro, una ampliación gradual a otras carreras de la salud.
+
+\subsection{Viabilidad Operativa y Social}
+
+La aceptación y usabilidad del software dependen de que docentes y estudiantes de Obstetricia y Puericultura puedan comprender y utilizar sus funciones. La evaluación con estudiantes permite identificar dificultades de uso y percepción del prototipo. El acceso desde cualquier dispositivo con conexión a internet facilita su uso en distintos contextos de estudio.
+
+\subsection{Viabilidad de Plazos y Costos}
+
+La planificación de la Sección 2.4 estima una duración total de 22 semanas, entre noviembre de 2026 y abril de 2027, con una primera versión de prueba en marzo de 2027. El plazo es viable si se cumplen las actividades de la ruta crítica, porque estas no admiten retrasos. Las actividades 1.2 y 2.2 tienen holgura y permiten absorber imprevistos sin mover la fecha final. Además, el marco iterativo de trabajo permite detectar desviaciones a tiempo, en las revisiones con el profesor guía y la profesora co-guía.
+
+Los costos asociados a las horas de trabajo del equipo, a los recursos de cómputo y a los demás servicios necesarios se detallan en el Capítulo 5.
+
+\section{Marco Metodológico de Desarrollo}
+
+El desarrollo sigue un marco iterativo organizado en ciclos cortos de trabajo. En cada ciclo se revisan los requerimientos, se diseña o implementa una parte del software y se comprueba su funcionamiento con casos clínicos. La retroalimentación del profesor guía y de la profesora co-guía permite ajustar el trabajo desde las perspectivas informática y clínica.
+
+Este enfoque es adecuado porque permite revisar progresivamente la interacción con el paciente virtual, la evaluación basada en reglas y la retroalimentación clínica antes de completar el prototipo. Así, el equipo puede detectar dificultades y realizar ajustes durante el desarrollo, en lugar de esperar hasta el final para evaluar la solución.

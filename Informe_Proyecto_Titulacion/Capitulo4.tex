@@ -1,0 +1,785 @@
+\chapter{Especificación de Requisitos del Software}\label{requisitos}
+\emergencystretch=3em
+
+Este capítulo especifica los requisitos del software, es decir, las funciones que debe cumplir, las interfaces mediante las cuales interactúa, las restricciones tecnológicas y de seguridad bajo las cuales opera, los casos de uso que estructuran la interacción de sus actores y el diseño de almacenamiento de datos que sustenta su operación. Una especificación clara y trazable orienta la etapa de construcción y permite comprobar, durante las pruebas, que la solución responde a lo planificado \cite{sommerville2011ingenieria}.
+
+Los requisitos presentados corresponden a la modalidad individual del prototipo. La modalidad colaborativa de juego de roles, la asignación de logros y niveles, la evaluación de la comunicación del estudiante (economía discursiva y adecuación del lenguaje técnico) y los incentivos académicos quedan fuera del alcance de esta versión y se contemplan para etapas posteriores.
+
+\section{Interfaces Externas}\label{sec:interfaces}
+
+Las interfaces externas definen los puntos por los cuales el software se relaciona con las personas, los dispositivos, otros componentes de software y las redes de comunicación. Esta sección las organiza en cuatro categorías: usuario, hardware, software y comunicación.
+
+\subsection{Interfaces de Usuario}
+
+El software es accesible desde teléfonos inteligentes, tablets y computadores. Está diseñado como aplicación móvil multiplataforma (con instalador descargable en dispositivos Android) y con una interfaz web adaptable al tamaño de pantalla del navegador (instalable como aplicación web en dispositivos iOS). En una etapa posterior se contempla habilitar un dominio propio con una página principal de descarga y acceso unificado al panel de gestión.
+
+El sistema define tres perfiles de usuario con pantallas e interfaces diferenciadas según sus permisos. En primer lugar, el perfil de estudiante accede al listado de casos publicados según su tipo de cuenta; con cuenta institucional visualiza los casos asignados a sus secciones, el catálogo de sus asignaturas y los casos generales, mientras que con cuenta personal accede únicamente a casos generales en práctica libre. Asimismo, dispone de bandeja de invitaciones y asignaciones (solo cuentas institucionales), conversación con la paciente virtual por voz o texto, solicitud de examen físico y exámenes complementarios, selección de diagnóstico y tratamiento, reanudación o descarte de intentos en curso, retroalimentación estructurada con fuentes clínicas y vista de su historial y de las secciones que tienen habilitada la visibilidad de su progreso.
+
+En segundo lugar, el perfil de docente accede a la gestión de sus secciones académicas y listas de invitación estudiantil, carga y administración de guías clínicas con sus apartados citables, creación y edición versionada de casos clínicos cerrados con el apoyo opcional de un asistente de redacción de borradores, redacción de bloques de retroalimentación, revisión y aprobación de versiones de casos redactadas por otros docentes, retiro de versiones publicadas cuando se detectan errores, asignación de casos a secciones y paneles de seguimiento y temas con mayor dificultad.
+
+En tercer lugar, el perfil de administrador accede a la gobernanza institucional del sistema, incluyendo la administración de carreras, asignaturas, dominios de correo institucional válidos, perfiles de usuario (alta previa de docentes y administradores, y activación o desactivación de cuentas) y asignación de docentes a cada asignatura, incluida la designación de un segundo docente cuando una asignatura cuenta con uno solo. El administrador no aprueba el contenido clínico de los casos.
+
+Durante la simulación, la conversación con la paciente virtual se realiza por voz o por texto, y la paciente responde en texto y audio a partir de la ficha cerrada del caso, con el fin de aproximar la experiencia a una consulta real. El diseño prioriza la simplicidad, un lenguaje claro para usuarios de distintas áreas y criterios básicos de accesibilidad, tales como contraste suficiente y tamaños de letra legibles.
+
+\subsection{Interfaces de Hardware}
+
+El software no requiere equipamiento especializado. Requiere únicamente un dispositivo (computador, tablet o teléfono inteligente) con pantalla y conexión a internet, un micrófono para realizar la anamnesis por voz y parlantes o audífonos para escuchar las respuestas de la paciente virtual. Cuando el estudiante no dispone de micrófono o no desea utilizarlo, puede completar toda la anamnesis mediante entrada de texto.
+
+\subsection{Interfaces de Software}
+
+El sistema se integra con siete tipos de componentes externos, organizados por función en la Tabla~\ref{tab:componentes}. Durante la simulación, el servicio de interpretación del lenguaje actúa exclusivamente como clasificador contra la lista cerrada de hechos clínicos de la ficha del caso; no genera datos médicos nuevos ni redacta la retroalimentación en tiempo real. De manera complementaria y fuera de la simulación, el panel docente puede apoyarse en el mismo servicio para proponer borradores de fichas o de explicaciones; todo borrador debe ser revisado y aprobado por un docente distinto del autor antes de publicarse.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.2\textwidth}|p{0.74\textwidth}|}
+	\hline
+	\textbf{Componente} & \textbf{Propósito} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Componente} & \textbf{Propósito} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Componentes externos y su propósito}\label{tab:componentes} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	Servicio de reconocimiento de voz & Convierte las preguntas habladas por el estudiante en texto transcrito. El archivo de audio no se almacena de forma permanente. \\
+	\hline
+	Servicio de interpretación del lenguaje & Durante la simulación, clasifica cada pregunta del estudiante relacionándola con un hecho de la lista cerrada de la ficha del caso, sin inventar información clínica ni redactar la retroalimentación. Fuera de la simulación, puede apoyar de forma opcional la propuesta de borradores docentes sujetos a revisión humana (RF-17). \\
+	\hline
+	Servicio de síntesis de voz & Convierte la respuesta textual preescrita de la paciente virtual en audio, conforme al perfil de voz definido en la versión del caso. \\
+	\hline
+	Base de datos relacional & Almacena de forma normalizada usuarios, estructura académica, casos versionados, guías y apartados, intentos, interacciones, evaluaciones y retroalimentación. \\
+	\hline
+	Almacenamiento de archivos & Resguarda los documentos PDF originales de las guías clínicas de referencia, vinculados a sus metadatos en la base de datos. \\
+	\hline
+	Servicio de autenticación & Verifica la identidad mediante correo electrónico personal con código de verificación, correo institucional con código de verificación o cuenta de Google. \\
+	\hline
+	Servicio de correo transaccional & Envía los códigos de verificación de acceso y los avisos operativos de invitación o asignación de casos, sin almacenar copias de los mensajes en la base de datos. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\subsection{Interfaces de Comunicación}
+
+Los dispositivos de los usuarios se comunican con el servidor y con los servicios externos a través de internet mediante protocolos estándar TCP/IP sobre conexiones cifradas (HTTPS con TLS). El intercambio de datos entre la aplicación cliente y la API del servidor se realiza en formato estructurado JSON, incluyendo credenciales de sesión en las cabeceras de autorización.
+
+El audio capturado para la anamnesis por voz se transmite únicamente mientras el estudiante mantiene activa la captura de voz, se envía para su transcripción y se descarta sin persistencia permanente. Si la conexión se interrumpe durante la resolución de un caso, el sistema informa al usuario y conserva en el servidor el avance registrado (versión del caso, interacciones y hechos revelados) para permitir reanudar el intento desde el mismo u otro dispositivo. Los códigos de verificación de acceso y los avisos académicos se envían al correo electrónico indicado por el usuario.
+
+\section{Requisitos Funcionales}\label{sec:rf}
+
+Los requisitos funcionales describen los servicios que el sistema debe proveer. Cada requisito cuenta con un código único (RF) que asegura su trazabilidad con los casos de uso, el modelo de datos y los casos de prueba, junto con los datos concretos de entrada y salida que manipula y su criterio de verificación. La prioridad se clasifica en \textit{alta} (indispensable para el prototipo), \textit{media} (complementa el flujo principal) o \textit{baja} (extensión, función condicional o etapa posterior).
+
+Los requisitos se agrupan por módulo funcional y se numeran de forma correlativa, de RF-01 a RF-33. Los requisitos diferidos a una etapa posterior se indican al final de esta sección.
+
+\subsection*{Gestión de usuarios y acceso}
+
+La Tabla~\ref{tab:rf_usuarios} presenta los requisitos de autenticación, control de acceso y perfiles, detallando los datos concretos de entrada y salida para cada operación.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.058\textwidth}|p{0.225\textwidth}|p{0.275\textwidth}|p{0.08\textwidth}|p{0.052\textwidth}|p{0.22\textwidth}|}
+	\hline
+	\textbf{Código} & \textbf{Descripción: el sistema debe} & \textbf{Datos (entrada / salida)} & \textbf{Usuario} & \textbf{Prior.} & \textbf{Criterio de verificación} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Código} & \textbf{Descripción: el sistema debe} & \textbf{Datos (entrada / salida)} & \textbf{Usuario} & \textbf{Prior.} & \textbf{Criterio de verificación} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Requisitos funcionales: gestión de usuarios y acceso}\label{tab:rf_usuarios} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	RF-01 & Permitir el registro e inicio de sesión mediante correo personal con código de verificación, correo institucional con código de verificación o cuenta de Google. Si existe un perfil precreado en estado pendiente con ese correo, debe vincular la cuenta y activarlo. & Entrada con correo en minúsculas, código de verificación OTP o credencial OAuth 2.0 de Google, y nombre completo en registro nuevo. Salida con token JWT de sesión, perfil creado o activado (\texttt{ID\_\allowbreak{}Usuario}, \texttt{ID\_\allowbreak{}Cuenta}, \texttt{Nombre}, \texttt{Correo}, \texttt{Rol}, \texttt{Estado} activo, \texttt{Creado\_\allowbreak{}en}) y condición institucional o personal derivada de \texttt{dominio\_\allowbreak{}institucional}. & Todos & Alta & Con correo personal o institucional, el acceso se completa solo al ingresar el código enviado a esa dirección; con Google, tras validar la identidad externa. El perfil pendiente pasa a activo en su primer ingreso. \\
+	\hline
+	RF-02 & Permitir cerrar sesión de forma segura mediante la revocación de la sesión y del token de refresco. & Entrada con token JWT en cabecera de autorización (\texttt{ID\_\allowbreak{}Usuario}, \texttt{ID\_\allowbreak{}Cuenta}). Salida con confirmación de revocación de la sesión y del token de refresco en el servidor y limpieza local de sesión en el dispositivo cliente. & Todos & Alta & Tras cerrar sesión, se revoca la sesión y el token de refresco, se limpia la sesión local y no es posible renovar el acceso sin volver a autenticarse; el token de acceso expira en el plazo corto configurado (RS-01). \\
+	\hline
+	RF-03 & Restringir las funciones según tres roles (administrador, docente y estudiante), diferenciando además entre cuenta institucional y cuenta personal en el perfil estudiante. & Entrada con token JWT (\texttt{ID\_\allowbreak{}Usuario}, \texttt{Rol}), recurso solicitado y dominio del correo electrónico. Salida con autorización o denegación de acceso y definición de vista habilitada (institucional o personal derivada de \texttt{dominio\_\allowbreak{}institucional}), devolviendo aviso de acceso restringido si no corresponde. & Todos & Alta & Un estudiante no accede a gestión de casos ni administración; un docente no accede a funciones de administrador; una cuenta personal de estudiante solo ve casos generales en práctica libre. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\subsection*{Administración institucional}
+
+La Tabla~\ref{tab:rf_admin} presenta los requisitos orientados a la gobernanza de carreras, asignaturas, dominios institucionales y habilitación de docentes y administradores. El perfil del primer administrador se registra durante la carga inicial del sistema con correo de un dominio institucional previamente cargado junto con él; los demás perfiles de administrador y de docente se precrean desde el panel de administración.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.058\textwidth}|p{0.225\textwidth}|p{0.275\textwidth}|p{0.08\textwidth}|p{0.052\textwidth}|p{0.22\textwidth}|}
+	\hline
+	\textbf{Código} & \textbf{Descripción: el sistema debe} & \textbf{Datos (entrada / salida)} & \textbf{Usuario} & \textbf{Prior.} & \textbf{Criterio de verificación} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Código} & \textbf{Descripción: el sistema debe} & \textbf{Datos (entrada / salida)} & \textbf{Usuario} & \textbf{Prior.} & \textbf{Criterio de verificación} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Requisitos funcionales: administración institucional}\label{tab:rf_admin} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	RF-04 & Permitir crear, editar y desactivar carreras universitarias y asignaturas asociadas, con código único dentro de cada carrera. & Entrada con \texttt{Nombre} y \texttt{Activa} para carrera, o \texttt{Nombre}, \texttt{Codigo}, \texttt{ID\_\allowbreak{}Carrera} y \texttt{Activa} para asignatura (más \texttt{ID\_\allowbreak{}Carrera} o \texttt{ID\_\allowbreak{}Asignatura} en edición o desactivación). Salida con registro persistido en \texttt{carrera} o \texttt{asignatura}, confirmación de cambio o mensaje de error por duplicidad. & Admin. & Alta & No se permiten nombres duplicados de carrera ni códigos duplicados de asignatura en la misma carrera; una entidad inactiva no admite nuevas secciones. \\
+	\hline
+	RF-05 & Permitir gestionar la lista de dominios de correo electrónico reconocidos como institucionales. & Entrada con cadena \texttt{Dominio} en minúsculas y operación solicitada (agregar o eliminar). Salida con registro actualizado en \texttt{dominio\_\allowbreak{}institucional} (\texttt{Dominio}) y listado vigente aplicado a la clasificación de cuentas e invitaciones. & Admin. & Alta & Al agregar o eliminar un dominio, el sistema actualiza de inmediato la clasificación de cuentas y el filtro de invitaciones a secciones. La eliminación de un dominio no altera inscripciones ni perfiles ya activos; solo se aplica a nuevas invitaciones y registros. \\
+	\hline
+	RF-06 & Permitir precrear perfiles de docentes y administradores en estado pendiente, activar o desactivar perfiles conservando el historial, y asignar o desasignar docentes a cada asignatura. & Entrada con \texttt{Nombre}, \texttt{Correo} institucional y \texttt{Rol} (\texttt{docente} o \texttt{administrador}); \texttt{ID\_\allowbreak{}Usuario} y nuevo \texttt{Estado} (\texttt{activo} o \texttt{inactivo}); e \texttt{ID\_\allowbreak{}Docente} con \texttt{ID\_\allowbreak{}Asignatura}. Salida con perfil en \texttt{perfil\_\allowbreak{}usuario} (\texttt{ID\_\allowbreak{}Usuario}, \texttt{Correo}, \texttt{Rol}, \texttt{Estado}, \texttt{Creado\_\allowbreak{}en}), vínculo en \texttt{docente\_\allowbreak{}asignatura} (\texttt{Fecha\_\allowbreak{}Asignacion}) y resultado de validación frente a \texttt{dominio\_\allowbreak{}institucional}. & Admin. & Alta & Solo se aceptan correos de dominios institucionales, sin excepciones, para los roles docente y administrador; un perfil desactivado no puede iniciar sesión pero mantiene sus registros históricos; un docente solo opera sobre las asignaturas que tiene asignadas. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\subsection*{Gestión académica}
+
+La Tabla~\ref{tab:rf_academica} presenta los requisitos para la organización de secciones semestrales, invitaciones estudiantiles y asignación de casos.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.058\textwidth}|p{0.225\textwidth}|p{0.275\textwidth}|p{0.08\textwidth}|p{0.052\textwidth}|p{0.22\textwidth}|}
+	\hline
+	\textbf{Código} & \textbf{Descripción: el sistema debe} & \textbf{Datos (entrada / salida)} & \textbf{Usuario} & \textbf{Prior.} & \textbf{Criterio de verificación} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Código} & \textbf{Descripción: el sistema debe} & \textbf{Datos (entrada / salida)} & \textbf{Usuario} & \textbf{Prior.} & \textbf{Criterio de verificación} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Requisitos funcionales: gestión académica}\label{tab:rf_academica} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	RF-07 & Permitir crear, editar y cerrar secciones vinculadas a una asignatura asignada al docente, indicando nombre y periodo académico. & Entrada con \texttt{Nombre}, \texttt{Periodo}, \texttt{ID\_\allowbreak{}Asignatura}, estado \texttt{Activa} e \texttt{ID\_\allowbreak{}Creador} obtenido de la sesión (más \texttt{ID\_\allowbreak{}Seccion} al editar o cerrar). Salida con registro en \texttt{seccion} (\texttt{ID\_\allowbreak{}Seccion} y metadatos) o aviso de error por duplicidad o falta de permiso en \texttt{docente\_\allowbreak{}asignatura}. & Docente & Alta & No se duplican secciones con igual nombre y periodo dentro de la misma asignatura; únicamente los docentes asignados pueden administrarlas. \\
+	\hline
+	RF-08 & Permitir invitar estudiantes a una sección de forma individual o mediante lista de correos institucionales, precreando su perfil en estado pendiente si aún no han ingresado. & Entrada con \texttt{ID\_\allowbreak{}Seccion}, dirección o listado de \texttt{Correo} en minúsculas e \texttt{ID\_\allowbreak{}Invitador} desde la sesión docente. Salida con perfiles precreados en \texttt{perfil\_\allowbreak{}usuario} (\texttt{Estado} pendiente, \texttt{Rol} estudiante), registros en \texttt{inscripcion} (\texttt{ID\_\allowbreak{}Seccion}, \texttt{ID\_\allowbreak{}Estudiante}, \texttt{Estado} invitada, \texttt{Fecha\_\allowbreak{}Invitacion}, \texttt{ID\_\allowbreak{}Invitador}), correos de aviso enviados y resumen de aceptados y rechazados. & Docente & Alta & Se rechazan correos cuyo dominio no figure en la lista institucional; cada invitación válida queda registrada en estado invitada junto con quien la emitió y su fecha. \\
+	\hline
+	RF-09 & Permitir al estudiante con cuenta institucional aceptar o rechazar invitaciones a una sección, informándole previamente qué información de su progreso verá el docente, y registrar el retiro cuando corresponda. & Entrada con \texttt{ID\_\allowbreak{}Seccion}, \texttt{ID\_\allowbreak{}Estudiante} y decisión (\texttt{activa} o \texttt{rechazada}, o \texttt{retirada} al registrar retiro). Salida con aviso previo de visibilidad docente, fila actualizada en \texttt{inscripcion} (\texttt{Estado}, \texttt{Fecha\_\allowbreak{}Respuesta}) y actualización inmediata del estado de visibilidad en ambas vistas. & Estud. / Docente & Alta & Antes de decidir, la invitación muestra qué información verá el docente; al aceptar, la inscripción pasa a activa y habilita la visibilidad del progreso; al rechazar o retirar, se actualiza el estado y cesa la visibilidad futura. \\
+	\hline
+	RF-10 & Permitir asignar un caso clínico publicado a una sección, indicando modalidad (obligatoria o voluntaria), fecha de apertura y fecha de cierre. & Entrada con \texttt{ID\_\allowbreak{}Seccion}, \texttt{ID\_\allowbreak{}Caso}, \texttt{Modalidad} (\texttt{obligatoria} o \texttt{voluntaria}), \texttt{Fecha\_\allowbreak{}Apertura}, \texttt{Fecha\_\allowbreak{}Cierre} e \texttt{ID\_\allowbreak{}Asignador} de la sesión. Salida con registro en \texttt{asignacion\_\allowbreak{}caso} (\texttt{ID\_\allowbreak{}Asignacion}, \texttt{Creado\_\allowbreak{}en} y parámetros), notificación por correo a inscritos o rechazo si falta versión publicada o el plazo es inválido. & Docente & Alta & Un caso de asignatura solo se asigna a secciones de esa asignatura; un caso general puede asignarse a cualquier sección; no se asignan casos sin versión publicada y la fecha de cierre debe ser posterior a la fecha de apertura. \\
+	\hline
+	RF-11 & Permitir al estudiante con inscripción activa aceptar o rechazar una asignación de modalidad voluntaria, registrando la fecha de respuesta. & Entrada con \texttt{ID\_\allowbreak{}Asignacion}, \texttt{ID\_\allowbreak{}Estudiante} de la sesión y \texttt{Respuesta} (\texttt{aceptada} o \texttt{rechazada}). Salida con registro persistido en \texttt{respuesta\_\allowbreak{}asignacion} (\texttt{ID\_\allowbreak{}Asignacion}, \texttt{ID\_\allowbreak{}Estudiante}, \texttt{Respuesta}, \texttt{Fecha\_\allowbreak{}Respuesta}) y estado actualizado en la bandeja estudiantil y panel docente. & Estud. & Media & Solo los estudiantes inscritos en la sección pueden responder, y únicamente sobre asignaciones de tipo voluntaria. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\subsection*{Gestión de casos clínicos y guías de referencia}
+
+La Tabla~\ref{tab:rf_casos} presenta los requisitos para la creación versionada de casos cerrados, administración de guías de referencia, bloques de retroalimentación, publicación validada por pares y apoyo opcional en la redacción de borradores.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.058\textwidth}|p{0.225\textwidth}|p{0.275\textwidth}|p{0.08\textwidth}|p{0.052\textwidth}|p{0.22\textwidth}|}
+	\hline
+	\textbf{Código} & \textbf{Descripción: el sistema debe} & \textbf{Datos (entrada / salida)} & \textbf{Usuario} & \textbf{Prior.} & \textbf{Criterio de verificación} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Código} & \textbf{Descripción: el sistema debe} & \textbf{Datos (entrada / salida)} & \textbf{Usuario} & \textbf{Prior.} & \textbf{Criterio de verificación} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Requisitos funcionales: gestión de casos clínicos y guías de referencia}\label{tab:rf_casos} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	RF-12 & Permitir crear y editar casos clínicos mediante versiones en borrador, registrando metadatos (título, escenario, objetivo, contexto de atención, etapa y voz de la paciente, dificultad) y hechos clínicos ordenados por categoría, importancia y momento de revelación. & Entrada con \texttt{ID\_\allowbreak{}Asignatura} (nulo si es general), \texttt{ID\_\allowbreak{}Autor} (creador original del caso y autor de la versión), metadatos de versión (\texttt{Titulo}, \texttt{Escenario}, \texttt{Objetivo}, \texttt{Contexto\_\allowbreak{}Atencion}, \texttt{Etapa\_\allowbreak{}Paciente}, \texttt{Voz}, \texttt{Dificultad}) y hechos (\texttt{Descripcion}, \texttt{Importancia}, \texttt{Momento\_\allowbreak{}Revelacion}, \texttt{Orden}, \texttt{ID\_\allowbreak{}Categoria}). Salida con filas en \texttt{caso} (\texttt{ID\_\allowbreak{}Autor} como creador original), \texttt{version\_\allowbreak{}caso} (\texttt{ID\_\allowbreak{}Version}, \texttt{Numero\_\allowbreak{}Version}, \texttt{Estado} borrador, \texttt{ID\_\allowbreak{}Autor} como autor de la versión) y \texttt{hecho\_\allowbreak{}clinico} (\texttt{ID\_\allowbreak{}Hecho} y atributos). & Docente & Alta & Toda versión guardada conserva íntegramente sus metadatos y hechos; una versión publicada no se modifica y cualquier cambio exige crear una nueva versión en borrador. Cualquier docente asignado a la asignatura del caso (o cualquier docente, si el caso es general) puede crear una nueva versión en borrador de un caso existente, quedando registrado como autor de esa versión. \\
+	\hline
+	RF-13 & Permitir clasificar el caso por temas o competencias, asociar cada hecho y cada alternativa a la competencia que evalúa, definir formulaciones de respuesta y preguntas sugeridas por hecho, configurar alternativas de diagnóstico y tratamiento con su valoración, y vincular qué hechos sustentan o contradicen cada alternativa. & Entrada con \texttt{ID\_\allowbreak{}Tema}, \texttt{ID\_\allowbreak{}Competencia} opcional, formulaciones (\texttt{Respuesta\_\allowbreak{}Paciente}, \texttt{Pregunta\_\allowbreak{}Sugerida}, \texttt{ID\_\allowbreak{}Hecho}), alternativas (\texttt{Tipo}, \texttt{Texto}, \texttt{Valoracion}, \texttt{Orden}, \texttt{ID\_\allowbreak{}Version}) y vínculos (\texttt{ID\_\allowbreak{}Alternativa}, \texttt{ID\_\allowbreak{}Hecho}, \texttt{Relacion}). Salida con registros en \texttt{caso\_\allowbreak{}tema}, \texttt{formulacion\_\allowbreak{}hecho}, \texttt{alternativa} y \texttt{alternativa\_\allowbreak{}hecho}, \texttt{ID\_\allowbreak{}Competencia} actualizado e informe de consistencia previa a revisión. & Docente & Alta & Cada versión lista para revisión posee al menos un hecho inicial, formulaciones de respuesta para sus hechos de anamnesis, al menos una alternativa correcta de diagnóstico y una de tratamiento, y relaciones sustenta o contradice consistentes; los hechos clave y las alternativas correctas referencian una competencia válida del catálogo. \\
+	\hline
+	RF-14 & Publicar una versión del caso únicamente después de que un docente distinto del autor de la versión (\texttt{version\_\allowbreak{}caso.ID\_\allowbreak{}Autor}), asignado a la misma asignatura del caso (o cualquier otro docente si el caso es general), revise y apruebe su contenido y su retroalimentación, registrando el aprobador y la fecha de aprobación. Permitir también retirar una versión publicada ante errores clínicos. & Entrada con \texttt{ID\_\allowbreak{}Version}, acción solicitada (enviar a revisión, aprobar, devolver a borrador o retirar) e \texttt{ID\_\allowbreak{}Usuario} del actor. Salida con \texttt{Estado} actualizado en \texttt{version\_\allowbreak{}caso} (\texttt{en\_\allowbreak{}revision}, \texttt{publicada}, \texttt{borrador} o \texttt{retirada}; versión previa a \texttt{reemplazada}), registro de \texttt{ID\_\allowbreak{}Aprobador} y \texttt{Fecha\_\allowbreak{}Aprobacion} al aprobar, o rechazo por falta de requisitos o permisos. & Docente / Admin. & Alta & Una versión sin aprobación no se ofrece a los estudiantes; el aprobador es docente distinto del autor de la versión (\texttt{version\_\allowbreak{}caso.ID\_\allowbreak{}Autor}); al publicarse una nueva versión, la anterior publicada pasa a estado reemplazada y quedan registrados aprobador y fecha. El retiro puede efectuarlo el autor de la versión, otro docente de la asignatura o el administrador sin alterar intentos ya iniciados. \\
+	\hline
+	RF-15 & Permitir cargar, editar y activar o desactivar guías clínicas de referencia (título, organismo, año y archivo PDF) y definir sus apartados citables (código de sección, título y contenido de referencia). & Entrada con \texttt{Titulo}, \texttt{Organismo}, \texttt{Anio}, \texttt{Activa}, \texttt{ID\_\allowbreak{}Cargador}, archivo PDF (máximo 25 MB) y apartados (\texttt{Codigo\_\allowbreak{}Seccion}, \texttt{Titulo\_\allowbreak{}Apartado}, \texttt{Contenido\_\allowbreak{}Referencia}). Salida con archivo PDF almacenado y su enlace \texttt{Url\_\allowbreak{}Documento}, más registros creados o actualizados en \texttt{guia\_\allowbreak{}clinica} (\texttt{ID\_\allowbreak{}Guia}) y \texttt{apartado\_\allowbreak{}guia} (\texttt{ID\_\allowbreak{}Apartado}). & Docente & Alta & Cada guía mantiene el enlace al archivo PDF almacenado y permite registrar uno o más apartados; una guía inactiva no se ofrece para nuevos bloques. \\
+	\hline
+	RF-16 & Permitir crear, editar y activar o desactivar bloques reutilizables de retroalimentación (explicación, recomendación o refuerzo), vincular cada bloque con al menos un apartado de guía clínica y asociarlo a hechos clínicos y alternativas. & Entrada con \texttt{Titulo}, \texttt{Contenido}, \texttt{Tipo}, \texttt{Activo}, \texttt{ID\_\allowbreak{}Autor}, identificadores \texttt{ID\_\allowbreak{}Apartado} y referencias \texttt{ID\_\allowbreak{}Hecho} o \texttt{ID\_\allowbreak{}Alternativa}. Salida con filas en \texttt{bloque\_\allowbreak{}retro} (\texttt{ID\_\allowbreak{}Bloque}, \texttt{Creado\_\allowbreak{}en}) y \texttt{bloque\_\allowbreak{}apartado}, campo \texttt{ID\_\allowbreak{}Bloque\_\allowbreak{}Retro} actualizado en \texttt{hecho\_\allowbreak{}clinico} y \texttt{alternativa}, y verificación de cobertura para publicación. & Docente & Alta & No se puede publicar una versión cuyos hechos clave o alternativas carezcan de bloque de retroalimentación vinculado al menos a un apartado de guía; los bloques ligados a versiones en revisión, publicadas o retiradas no se editan. \\
+	\hline
+	RF-17 & Proponer al docente, a partir de una guía cargada, un borrador de ficha del caso y de bloques de retroalimentación, indicando el apartado de la guía de donde proviene cada dato. & Entrada con \texttt{ID\_\allowbreak{}Guia}, selección opcional de \texttt{ID\_\allowbreak{}Apartado} y parámetros orientativos (\texttt{Contexto\_\allowbreak{}Atencion}, \texttt{Dificultad}). Salida con propuesta en estado \texttt{borrador} con campos sugeridos para \texttt{version\_\allowbreak{}caso}, \texttt{hecho\_\allowbreak{}clinico}, \texttt{formulacion\_\allowbreak{}hecho}, \texttt{alternativa} y \texttt{bloque\_\allowbreak{}retro}, indicando el \texttt{ID\_\allowbreak{}Apartado} y \texttt{Codigo\_\allowbreak{}Seccion} de origen. & Docente & Baja & Todo borrador propuesto queda en estado borrador, muestra su apartado de origen y no se ofrece a los estudiantes hasta completar la aprobación descrita en RF-14. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\subsection*{Resolución del caso}
+
+La Tabla~\ref{tab:rf_resolucion} presenta los requisitos correspondientes al desarrollo de la simulación clínica individual.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.058\textwidth}|p{0.225\textwidth}|p{0.275\textwidth}|p{0.08\textwidth}|p{0.052\textwidth}|p{0.22\textwidth}|}
+	\hline
+	\textbf{Código} & \textbf{Descripción: el sistema debe} & \textbf{Datos (entrada / salida)} & \textbf{Usuario} & \textbf{Prior.} & \textbf{Criterio de verificación} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Código} & \textbf{Descripción: el sistema debe} & \textbf{Datos (entrada / salida)} & \textbf{Usuario} & \textbf{Prior.} & \textbf{Criterio de verificación} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Requisitos funcionales: resolución del caso}\label{tab:rf_resolucion} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	RF-18 & Mostrar los casos publicados según su nivel de visibilidad (asignados a la sección, catálogo de la asignatura o casos generales) y permitir iniciar un intento fijando la versión publicada vigente al iniciar, mostrando solo el escenario y los hechos de inicio. & Entrada con \texttt{ID\_\allowbreak{}Estudiante} de la sesión, \texttt{ID\_\allowbreak{}Caso} e \texttt{ID\_\allowbreak{}Asignacion} opcional. Salida con catálogo filtrado por visibilidad y, al iniciar, registro en \texttt{intento} (\texttt{ID\_\allowbreak{}Intento}, \texttt{Numero\_\allowbreak{}Intento}, \texttt{Estado} en curso, \texttt{Fecha\_\allowbreak{}Inicio}, \texttt{ID\_\allowbreak{}Version} vigente, \texttt{ID\_\allowbreak{}Asignacion}), filas iniciales en \texttt{hecho\_\allowbreak{}revelado} (\texttt{ID\_\allowbreak{}Interaccion} nulo) y datos de \texttt{Escenario} y hechos iniciales. & Estud. & Alta & Una cuenta personal solo visualiza casos generales; al iniciar, solo se presentan el escenario, perfil y motivo de consulta. No se permite iniciar un intento ligado a una asignación fuera de su ventana de apertura y cierre, ni mantener más de un intento en curso por caso. \\
+	\hline
+	RF-19 & Permitir formular preguntas escritas a la paciente virtual y registrar cada una con medio de entrada texto. & Entrada con \texttt{ID\_\allowbreak{}Intento} en curso y texto de pregunta (\texttt{Texto\_\allowbreak{}Estudiante}). Salida con registro en \texttt{interaccion} (\texttt{ID\_\allowbreak{}Interaccion}, \texttt{Orden}, \texttt{Tipo} pregunta, \texttt{Medio\_\allowbreak{}Entrada} texto, \texttt{Texto\_\allowbreak{}Estudiante}, \texttt{Fecha\_\allowbreak{}Hora}, \texttt{ID\_\allowbreak{}Intento}) listo para clasificación. & Estud. & Alta & La pregunta escrita queda almacenada con medio de entrada igual a texto y recibe una respuesta. \\
+	\hline
+	RF-20 & Permitir formular preguntas habladas, transcribirlas a texto y registrarlas con medio de entrada voz, descartando el archivo de audio tras la transcripción. & Entrada con \texttt{ID\_\allowbreak{}Intento} en curso y flujo temporal de audio capturado por micrófono. Salida con texto transcrito (\texttt{Texto\_\allowbreak{}Estudiante}), registro en \texttt{interaccion} (\texttt{ID\_\allowbreak{}Interaccion}, \texttt{Orden}, \texttt{Tipo} pregunta, \texttt{Medio\_\allowbreak{}Entrada} voz, \texttt{Texto\_\allowbreak{}Estudiante}, \texttt{Fecha\_\allowbreak{}Hora}, \texttt{ID\_\allowbreak{}Intento}) y descarte inmediato del audio crudo. & Estud. & Alta & La pregunta hablada se muestra transcrita, queda registrada con medio de entrada igual a voz, recibe respuesta y no se almacena el audio crudo. \\
+	\hline
+	RF-21 & Responder cada pregunta en texto, con lenguaje cotidiano y únicamente con datos de la ficha cerrada de la versión del caso. Si el dato no existe o la pregunta no se comprende, no debe inventar información. & Entrada con \texttt{ID\_\allowbreak{}Intento}, \texttt{ID\_\allowbreak{}Interaccion}, \texttt{Texto\_\allowbreak{}Estudiante} y lista cerrada de hechos de la \texttt{ID\_\allowbreak{}Version} activa. Salida con \texttt{Respuesta\_\allowbreak{}Entregada} e \texttt{ID\_\allowbreak{}Formulacion} (nulo sin coincidencia) actualizados en \texttt{interaccion}, eventual registro en \texttt{hecho\_\allowbreak{}revelado} (\texttt{ID\_\allowbreak{}Intento}, \texttt{ID\_\allowbreak{}Hecho}, \texttt{Fecha\_\allowbreak{}Hora}, \texttt{ID\_\allowbreak{}Interaccion}) y texto mostrado en pantalla. & Estud. & Alta & Ante una pregunta fuera de la ficha, la respuesta no aporta datos clínicos nuevos ni registra hechos inexistentes. \\
+	\hline
+	RF-22 & Reproducir también en audio la respuesta preescrita de la paciente virtual mediante síntesis de voz acorde al perfil definido en la versión del caso. & Entrada con \texttt{Respuesta\_\allowbreak{}Entregada} y perfil \texttt{Voz} definido en \texttt{version\_\allowbreak{}caso}. Salida con flujo de audio sintetizado reproducido en el dispositivo del estudiante en sincronía con el texto visible. & Estud. & Alta & Cada respuesta entregada puede reproducirse en audio además de leerse en pantalla. \\
+	\hline
+	RF-23 & Permitir consultar el examen físico y los exámenes complementarios solo cuando el estudiante los solicite, registrando la solicitud y el hecho revelado. & Entrada con \texttt{ID\_\allowbreak{}Intento} en curso e identificador del examen solicitado (\texttt{ID\_\allowbreak{}Hecho} con momento \texttt{al\_\allowbreak{}solicitar}). Salida con fila en \texttt{interaccion} (\texttt{Tipo} solicitud de examen, \texttt{Medio\_\allowbreak{}Entrada}, \texttt{Texto\_\allowbreak{}Estudiante}, \texttt{Respuesta\_\allowbreak{}Entregada}, \texttt{Fecha\_\allowbreak{}Hora}), registro único en \texttt{hecho\_\allowbreak{}revelado} y resultado visible del examen. & Estud. & Alta & La información de cada examen aparece únicamente después de ser solicitada y se registra una sola vez como hecho revelado. \\
+	\hline
+	RF-24 & Permitir finalizar la anamnesis y seleccionar un único diagnóstico y al menos un tratamiento entre las alternativas de la versión del caso antes de confirmar la evaluación. & Entrada con \texttt{ID\_\allowbreak{}Intento} en curso, una \texttt{ID\_\allowbreak{}Alternativa} de tipo \texttt{diagnostico} y al menos una de tipo \texttt{tratamiento} de la misma \texttt{ID\_\allowbreak{}Version}. Salida con registros en \texttt{decision\_\allowbreak{}estudiante} (\texttt{ID\_\allowbreak{}Intento}, \texttt{ID\_\allowbreak{}Alternativa}, \texttt{Orden\_\allowbreak{}Seleccion}, \texttt{Fecha\_\allowbreak{}Hora}), estado \texttt{finalizado} y \texttt{Fecha\_\allowbreak{}Fin} en \texttt{intento}, e inicio de evaluación. & Estud. & Alta & El intento no se evalúa ni se finaliza hasta confirmar exactamente un diagnóstico y al menos un tratamiento, registrando orden y fecha de selección. \\
+	\hline
+	RF-25 & Permitir reanudar un intento interrumpido en estado en curso desde el mismo u otro dispositivo, conservando el historial de interacciones y los hechos ya revelados, así como descartarlo pasando a estado abandonado. & Entrada con \texttt{ID\_\allowbreak{}Estudiante} de la sesión, \texttt{ID\_\allowbreak{}Intento} en curso y acción solicitada (reanudar o descartar). Salida con estado completo del intento (\texttt{ID\_\allowbreak{}Version}, historial ordenado de \texttt{interaccion} y lista de \texttt{hecho\_\allowbreak{}revelado}) al reanudar, o estado \texttt{abandonado} y \texttt{Fecha\_\allowbreak{}Fin} en \texttt{intento} al descartar o cerrar la asignación. & Estud. & Alta & Tras perder conexión o cerrar la aplicación, al reabrir el intento se retoma en la misma versión con todas sus interacciones y hechos previos. Si el estudiante lo descarta o cierra la asignación sin finalizarlo, pasa a estado abandonado. \\
+	\hline
+	RF-26 & Permitir ingresar opcionalmente una justificación escrita al confirmar las alternativas elegidas de diagnóstico y tratamiento. & Entrada con \texttt{ID\_\allowbreak{}Intento}, \texttt{ID\_\allowbreak{}Alternativa} seleccionada y texto opcional (\texttt{Justificacion}). Salida con columna \texttt{Justificacion} persistida en \texttt{decision\_\allowbreak{}estudiante} (o nula si se omite), visible para el estudiante y en seguimiento docente de casos asignados. & Estud. & Baja & Si el estudiante redacta una justificación, esta queda almacenada junto con la decisión; si la omite, el caso se evalúa sin error. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\subsection*{Evaluación y retroalimentación}
+
+La Tabla~\ref{tab:rf_evaluacion} presenta los requisitos de calificación determinista y entrega de retroalimentación fundamentada.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.058\textwidth}|p{0.225\textwidth}|p{0.275\textwidth}|p{0.08\textwidth}|p{0.052\textwidth}|p{0.22\textwidth}|}
+	\hline
+	\textbf{Código} & \textbf{Descripción: el sistema debe} & \textbf{Datos (entrada / salida)} & \textbf{Usuario} & \textbf{Prior.} & \textbf{Criterio de verificación} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Código} & \textbf{Descripción: el sistema debe} & \textbf{Datos (entrada / salida)} & \textbf{Usuario} & \textbf{Prior.} & \textbf{Criterio de verificación} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Requisitos funcionales: evaluación y retroalimentación}\label{tab:rf_evaluacion} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	RF-27 & Calcular el resultado mediante reglas deterministas definidas, almacenando el desglose por componente (pertinencia de preguntas en anamnesis, diagnóstico, tratamiento y bonificación por voz) y el resultado por competencia, y obteniendo el total de forma derivada. & Entrada con \texttt{ID\_\allowbreak{}Intento} finalizado, registros de \texttt{interaccion}, \texttt{hecho\_\allowbreak{}revelado} y \texttt{decision\_\allowbreak{}estudiante}, y parámetros evaluativos (\texttt{Importancia}, \texttt{Valoracion}, \texttt{ID\_\allowbreak{}Competencia}). Salida con fila en \texttt{evaluacion\_\allowbreak{}intento} (\texttt{Puntaje\_\allowbreak{}Anamnesis}, \texttt{Puntaje\_\allowbreak{}Diagnostico}, \texttt{Puntaje\_\allowbreak{}Tratamiento}, \texttt{Bonificacion\_\allowbreak{}Voz}, \texttt{Fecha\_\allowbreak{}Evaluacion}), filas en \texttt{resultado\_\allowbreak{}competencia} (\texttt{ID\_\allowbreak{}Tema}, \texttt{Puntaje}) y total derivado. & Estud. & Alta & Las mismas decisiones e interacciones sobre una misma versión del caso producen siempre exactamente el mismo desglose, el mismo resultado por competencia y el mismo puntaje total. \\
+	\hline
+	RF-28 & Al finalizar el intento, mostrar un resumen con los aciertos clave, las omisiones clave y las decisiones parciales o incorrectas, comparadas con la respuesta esperada. & Entrada con \texttt{ID\_\allowbreak{}Intento} evaluado, contraste entre \texttt{hecho\_\allowbreak{}revelado} y hechos clave, y entre \texttt{decision\_\allowbreak{}estudiante} y valoración de cada alternativa. Salida con registros en \texttt{retroalimentacion\_\allowbreak{}intento} (\texttt{ID\_\allowbreak{}Retro}, \texttt{Motivo}, \texttt{Generada\_\allowbreak{}en}, \texttt{ID\_\allowbreak{}Hecho} o \texttt{ID\_\allowbreak{}Alternativa}) y resumen comparativo en pantalla. & Estud. & Alta & El resumen señala cada hecho clave obtenido u omitido y la valoración de cada alternativa seleccionada junto con su motivo. \\
+	\hline
+	RF-29 & Mostrar la fuente documental que respalda cada explicación de la retroalimentación, indicando la guía clínica y el apartado exacto procedentes de un bloque aprobado. & Entrada con \texttt{ID\_\allowbreak{}Intento} y filas de \texttt{retroalimentacion\_\allowbreak{}intento} ligadas a bloques aprobados. Salida con explicación de \texttt{bloque\_\allowbreak{}retro} (\texttt{Titulo}, \texttt{Contenido}, \texttt{Tipo}), marca temporal \texttt{Visualizada\_\allowbreak{}en} y cita documental (\texttt{Titulo}, \texttt{Organismo} y \texttt{Anio} de \texttt{guia\_\allowbreak{}clinica}; \texttt{Codigo\_\allowbreak{}Seccion}, \texttt{Titulo\_\allowbreak{}Apartado} y \texttt{Contenido\_\allowbreak{}Referencia} de \texttt{apartado\_\allowbreak{}guia}). & Estud. & Alta & Cada explicación mostrada presenta el título de la guía, organismo, año, código de sección y contenido de referencia asociado. \\
+	\hline
+	RF-30 & Otorgar una bonificación adicional proporcional al uso de voz durante la anamnesis (interacciones registradas con medio de entrada voz). & Entrada con filas de \texttt{interaccion} de tipo \texttt{pregunta} asociadas al \texttt{ID\_\allowbreak{}Intento}, contabilizando la proporción con \texttt{Medio\_\allowbreak{}Entrada} igual a \texttt{voz}. Salida con valor numérico de \texttt{Bonificacion\_\allowbreak{}Voz} almacenado en \texttt{evaluacion\_\allowbreak{}intento} e integrado al total derivado. & Estud. & Media & Un mismo intento resuelto con mayor proporción de preguntas por voz registra una bonificación superior que si se resuelve solo por texto. La bonificación es acotada, solo suma y nunca penaliza el puntaje base de quien responde solo por texto. \\
+	\hline
+	RF-31 & Permitir al docente asignado a la asignatura de la sección añadir opcionalmente un comentario de revisión cualitativa sobre la evaluación de un intento asignado, registrando revisor y fecha. & Entrada con \texttt{ID\_\allowbreak{}Intento} asignado, \texttt{ID\_\allowbreak{}Revisor} (docente asignado a la asignatura de la sección) y texto \texttt{Comentario\_\allowbreak{}Revisor}. Salida con columnas \texttt{Comentario\_\allowbreak{}Revisor}, \texttt{Fecha\_\allowbreak{}Revision} e \texttt{ID\_\allowbreak{}Revisor} actualizadas en \texttt{evaluacion\_\allowbreak{}intento}, sin alterar puntajes deterministas. & Docente & Baja & Solo un docente asignado a esa asignatura puede registrar el comentario, sin modificar el puntaje determinista previamente calculado. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\clearpage
+\subsection*{Progreso y seguimiento}
+
+La Tabla~\ref{tab:rf_progreso} presenta los requisitos de historial individual y analítica docente por sección.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.058\textwidth}|p{0.225\textwidth}|p{0.275\textwidth}|p{0.08\textwidth}|p{0.052\textwidth}|p{0.22\textwidth}|}
+	\hline
+	\textbf{Código} & \textbf{Descripción: el sistema debe} & \textbf{Datos (entrada / salida)} & \textbf{Usuario} & \textbf{Prior.} & \textbf{Criterio de verificación} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Código} & \textbf{Descripción: el sistema debe} & \textbf{Datos (entrada / salida)} & \textbf{Usuario} & \textbf{Prior.} & \textbf{Criterio de verificación} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Requisitos funcionales: progreso y seguimiento}\label{tab:rf_progreso} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	RF-32 & Registrar cada caso iniciado o resuelto y permitir al estudiante revisar su historial, puntajes desglosados y retroalimentación, diferenciando casos asignados y práctica libre, y consultar en qué secciones el docente tiene habilitada la visibilidad de su progreso. & Entrada con \texttt{ID\_\allowbreak{}Estudiante} de la sesión y filtros opcionales (tipo de práctica o estado). Salida con listado cronológico (\texttt{ID\_\allowbreak{}Intento}, caso, versión, \texttt{Estado}, \texttt{Fecha\_\allowbreak{}Inicio}, \texttt{Fecha\_\allowbreak{}Fin}, puntajes desglosados y total derivado), detalle de \texttt{retroalimentacion\_\allowbreak{}intento} y secciones con \texttt{inscripcion.Estado} igual a \texttt{activa}. & Estud. & Media & El historial lista los intentos del estudiante con estado, fechas, puntajes y acceso al detalle de retroalimentación; el estudiante ve las secciones con visibilidad habilitada. \\
+	\hline
+	RF-33 & Mostrar resultados al docente respetando tres niveles de visibilidad: detalle en casos asignados (informando en asignaciones obligatorias el primer intento finalizado dentro del plazo), resumen agregado de práctica libre para estudiantes con inscripción activa y desempeño por tema o competencia agrupado por sección sin nombres. & Entrada con \texttt{ID\_\allowbreak{}Docente} de la sesión, \texttt{ID\_\allowbreak{}Seccion} o \texttt{ID\_\allowbreak{}Asignacion} y filtro opcional por \texttt{ID\_\allowbreak{}Tema}. Salida en tres niveles: detalle de casos asignados (primer intento en plazo para obligatorias), resumen agregado de práctica libre (cantidad y tiempo sin casos ni errores individuales) y desempeño por \texttt{tema\_\allowbreak{}clinico} o competencia agrupado por sección sin nombres. & Docente & Media & El docente no puede consultar el detalle individual de práctica libre ni datos de cuentas personales; en asignaciones obligatorias se reporta el primer intento finalizado dentro del plazo y los temas con dificultad se presentan agregados y trazables. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\subsection*{Requisitos diferidos}
+
+La asignación de logros y niveles de dificultad según el avance acumulado se difiere a una etapa posterior. El modelo de datos de esta versión no incluye tablas para ese fin, por lo que esta especificación no le asigna código de requisito ni criterio de verificación.
+
+\section{Requisitos Tecnológicos}\label{requtec}
+
+Esta sección declara la pila tecnológica seleccionada para implementar la solución, en coherencia con el análisis de viabilidad técnica y las interfaces definidas en la Sección~\ref{sec:interfaces}. Los requisitos de esta sección se verifican en el plan de pruebas.
+
+El requisito RT-01 establece que la aplicación cliente multiplataforma para dispositivos móviles y web adaptable se desarrolla con React Native y Expo (SDK 57), lo que permite generar un instalador APK de distribución piloto para Android mediante EAS Build y un acceso adaptable desde navegador, incluida la instalación como aplicación web en iOS. Como entrada recibe las interacciones táctiles, de teclado y de micrófono del usuario junto con las respuestas JSON y flujos de audio desde la API, y como salida presenta pantallas adaptadas, texto en pantalla y reproducción de audio, además del artefacto APK compilado para distribución.
+
+El requisito RT-02 determina que la lógica de negocio del servidor y la API REST se implementan en Node.js (módulos ES) con el marco de trabajo Express, bajo una arquitectura modular con inyección de dependencias; Zod valida los esquemas de entrada y Morgan registra las peticiones HTTP. Recibe como entrada peticiones HTTPS en JSON con cabeceras de autorización JWT, y entrega como salida respuestas JSON validadas, códigos de estado HTTP y registros sanitizados de tráfico.
+
+El requisito RT-03 establece que la persistencia relacional normalizada en Tercera Forma Normal (3FN) opera sobre PostgreSQL gestionado en Supabase, y que Supabase Storage almacena los archivos PDF de las guías clínicas de referencia y los artefactos de distribución cuando corresponda. No se emplea base de datos vectorial, porque la arquitectura de esta versión es determinista. Como entrada procesa consultas SQL parametrizadas y archivos PDF de hasta 25 MB, y como salida retorna conjuntos de filas relacionales consistentes y enlaces de almacenamiento (\texttt{Url\_\allowbreak{}Documento}).
+
+El requisito RT-04 dispone que la autenticación y gestión de identidades se delegan en Supabase Auth, que administra las sesiones mediante tokens JWT, el acceso con proveedor Google (OAuth 2.0) y la verificación por correo electrónico mediante códigos de un solo uso (OTP). Toma como entrada el correo electrónico en minúsculas, el código OTP ingresado o el token externo de Google, y devuelve como salida el identificador externo de cuenta (\texttt{ID\_\allowbreak{}Cuenta}) y tokens JWT firmados con expiración controlada.
+
+El requisito RT-05 establece que el servicio de correo electrónico transaccional para el envío de los códigos de verificación de registro y de los avisos académicos operativos se realiza mediante Brevo. Recibe como entrada las direcciones de correo destinatarias, el asunto y el contenido operativo del mensaje (código OTP o aviso de invitación o asignación), y entrega como salida la confirmación de despacho SMTP o API sin almacenar copias del cuerpo en la base de datos.
+
+El requisito RT-06 determina que la API del servidor se despliega en Vercel bajo protocolo HTTPS, y que el control de versiones, el historial de cambios y la colaboración en el código fuente se gestionan en GitHub. Procesa como entrada el código fuente integrado en ramas protegidas y las variables de entorno del servidor, y genera como salida un punto de acceso HTTPS operativo y un historial versionado de revisiones de código.
+
+El requisito RT-07 define que una API externa de reconocimiento de voz (ASR, Speech-to-Text) con soporte en español convierte la entrada hablada de la anamnesis; el proveedor específico se selecciona según su precisión en vocabulario clínico, su latencia y su costo en la etapa piloto. Recibe como entrada el flujo temporal de audio de la pregunta del estudiante (sin identificadores personales) y devuelve como salida el texto transcrito en español, descartando el audio sin almacenamiento permanente.
+
+El requisito RT-08 establece que una API externa de modelo de lenguaje (como la familia Google Gemini u otro servicio equivalente) se configura exclusivamente para clasificar la pregunta del estudiante dentro de la lista cerrada de hechos clínicos de la ficha del caso y, fuera de la simulación, para proponer borradores al docente (RF-17), siempre sujetos a revisión humana. Durante la simulación recibe el texto de la pregunta y la lista de hechos candidatos sin datos identificativos del estudiante, y devuelve únicamente el identificador del hecho coincidente (o ausencia de coincidencia); en el apoyo docente opcional recibe el texto de apartados seleccionados de una guía y entrega una propuesta de borrador etiquetada por apartado.
+
+El requisito RT-09 dispone que una API externa de síntesis de voz (TTS, Text-to-Speech) en español, con perfiles de voz diferenciables, reproduce las respuestas preescritas de la paciente virtual. Toma como entrada el texto preescrito de respuesta y el identificador de perfil de voz de la versión del caso, y entrega como salida el flujo de audio sintetizado para su reproducción en el dispositivo del estudiante.
+
+\section{Seguridad Informática}\label{sec:seguridad}
+
+Los mecanismos de seguridad del sistema resguardan la confidencialidad, integridad y disponibilidad de los datos personales, registros académicos y contenidos clínicos, considerando además la normativa chilena de protección de datos personales. Los requisitos de esta sección se verifican en el plan de pruebas.
+
+El requisito RS-01, relativo a la autenticación delegada sin contraseñas propias, determina que la aplicación no almacena ni administra contraseñas de usuarios en sus tablas propias; toda verificación de identidad se realiza mediante el servicio de autenticación externo (códigos de verificación por correo y OAuth 2.0 con Google), gestionando sesiones con tokens JWT firmados y con expiración controlada. Como entrada valida códigos OTP o credenciales externas de Google y como salida emite tokens JWT y vincula \texttt{ID\_\allowbreak{}Cuenta}, sin recibir ni persistir contraseñas en la base relacional.
+
+El requisito RS-02, sobre control de acceso basado en roles y pertenencia, exige que cada punto de acceso del servidor y cada operación sobre la base de datos validen el rol del usuario (administrador, docente o estudiante) y su pertenencia académica (asignación a la asignatura o inscripción activa en la sección), reforzando las restricciones mediante políticas de seguridad a nivel de fila (RLS) y vistas o funciones controladas para impedir la exposición de filas individuales de práctica libre o datos de terceros. Recibe como entrada el token JWT y el identificador del recurso consultado, y entrega como salida únicamente las filas autorizadas para ese perfil o un rechazo de acceso.
+
+El requisito RS-03, referido al cifrado en tránsito, establece que toda comunicación entre la aplicación cliente, la API del servidor, la base de datos y los servicios externos (autenticación, correo, voz e interpretación del lenguaje) debe cifrarse obligatoriamente mediante HTTPS sobre TLS (versión 1.2 o superior, preferentemente TLS 1.3). Como entrada y salida protege la totalidad de cargas JSON, credenciales de sesión, flujos de audio, códigos OTP y archivos PDF transmitidos por red.
+
+El requisito RS-04, relativo al aislamiento de credenciales privilegiadas, dispone que la clave de administración de la base de datos y las claves privadas de los servicios externos residen exclusivamente en las variables de entorno del servidor y nunca se distribuyen al dispositivo cliente, el cual solo emplea claves públicas restringidas junto con el token de sesión del usuario. Toma como entrada las variables seguras cargadas en el entorno del servidor y expone hacia el cliente únicamente credenciales públicas limitadas y el token JWT propio de cada sesión.
+
+El requisito RS-05, sobre prevención de inyección y manipulación de datos, determina que toda entrada recibida en la API se valida mediante esquemas estrictos antes de su procesamiento y que todas las consultas a la base de datos se ejecutan de forma parametrizada, previniendo inyecciones de código y alteraciones en los parámetros de evaluación. Recibe como entrada parámetros y cuerpos JSON procedentes del cliente, y produce como salida consultas parametrizadas seguras o errores de validación sin ejecutar instrucciones no controladas.
+
+El requisito RS-06, referente a integridad clínica y control de publicación, exige que el contenido de una versión publicada o retirada de un caso sea totalmente inmutable (cualquier ajuste exige crear una nueva versión en borrador) y requiera la aprobación previa de un docente distinto del autor de la versión (\texttt{version\_\allowbreak{}caso.\allowbreak{}ID\_\allowbreak{}Autor}), asignado a la misma asignatura del caso (o cualquier otro docente si el caso es general). En estado en revisión, el contenido clínico y sus bloques de retroalimentación quedan congelados hasta que el revisor devuelva la versión a borrador. Los bloques de retroalimentación vinculados a una versión publicada o retirada no se modifican; para cambiarlos se crea un bloque nuevo junto con una nueva versión del caso. Recibe como entrada solicitudes de edición, aprobación o publicación junto con la identidad del docente, y devuelve como salida estados inmutables o congelados según corresponda y respuestas acotadas únicamente a la ficha cerrada, bloqueando cualquier modificación no autorizada o dato clínico no validado.
+
+El requisito RS-07, sobre protección de datos personales y marco legal, establece que el sistema trata datos personales identificables (nombre, correo electrónico y registros académicos) en cumplimiento de la Ley N.$^{\circ}$ 19.628 sobre Protección de la Vida Privada \cite{ley19628}, vigente en Chile, adoptando además de forma anticipada principios de la Ley N.$^{\circ}$ 21.719 sobre Protección de Datos Personales \cite{ley21719}, cuya entrada en vigencia fue postergada al 15 de octubre de 2027 mediante la Ley N.$^{\circ}$ 21.855, publicada el 23 de noviembre de 2026 \cite{ley21855}. Estos principios incluyen minimización de datos, no almacenamiento permanente de audio crudo tras la transcripción, habilitación de la visibilidad docente solo tras la aceptación informada de la invitación y desactivación o anonimización lógica de perfiles conservando la integridad histórica. Como entrada procesa solo los datos estrictamente necesarios junto con la aceptación informada del estudiante, y como salida entrega registros mínimos y vistas restringidas sin retención de audio.
+
+El requisito RS-08, acerca de datos enviados a servicios externos, dispone que el audio y el texto remitidos a los servicios externos de voz e interpretación del lenguaje se limitan a lo necesario para su función y no incluyen el nombre, el correo ni otros identificadores del estudiante. Cuando el proveedor lo permite, se configura para no retener los datos ni reutilizarlos en entrenamiento, y su selección considera el país donde se procesan. Como entrada filtra el contenido clínico o conversacional separándolo de los atributos personales, y como salida transmite cargas anonimizadas a las APIs externas.
+
+El requisito RS-09, referido al control de las salidas y del uso de servicios externos, exige que la respuesta del servicio de interpretación del lenguaje se acepte únicamente si corresponde a un hecho de la lista cerrada de la versión del caso y respeta su momento de revelación; cualquier otro resultado se descarta y la paciente indica que no comprende la pregunta. Además, se limita la cantidad de solicitudes por usuario y por periodo para proteger los servicios del uso abusivo y del costo asociado. Recibe como entrada la salida cruda del clasificador y el contador de frecuencia por usuario, y produce como salida un identificador de hecho válido (o mensaje de no comprensión) y bloqueos temporales al superar la cuota permitida.
+
+\section{Casos de Uso}\label{sec:casos_uso}
+
+Los casos de uso modelan las interacciones funcionales entre los actores humanos y el sistema, sirviendo de puente entre los requisitos funcionales de la Sección~\ref{sec:rf} y el modelo de datos de la Sección~\ref{sec:datos}. El sistema contempla tres actores principales: el estudiante (diferenciando cuenta institucional y cuenta personal en el acceso a secciones y asignaciones), el docente (autor, gestor de secciones y revisor de pares) y el administrador (gobernanza institucional). Adicionalmente intervienen como actores secundarios los servicios externos de autenticación, correo transaccional, almacenamiento de archivos, reconocimiento de voz, interpretación del lenguaje y síntesis de voz.
+
+La Figura~\ref{fig:CU_general} presenta el diagrama general de casos de uso del sistema, agrupando las interacciones por actor y módulo funcional en correspondencia con la totalidad de los requisitos funcionales RF-01 a RF-33.
+
+En el diagrama, el actor Estudiante institucional se representa como una especialización de Estudiante: hereda todos sus casos de uso y suma la respuesta a invitaciones (CU-07) y a asignaciones voluntarias (CU-09), disponibles solo con cuenta institucional.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[height=0.82\textheight,width=\linewidth,keepaspectratio]{images/Diagrama_Casos_Uso.png}
+	\caption{Diagrama general de casos de uso del sistema}
+	\label{fig:CU_general}
+\end{figure}
+
+La Tabla~\ref{tab:casos_uso} resume el catálogo completo de los 21 casos de uso del prototipo, asegurando cobertura bidireccional de todos los requisitos funcionales e identificando sus actores y datos principales de entrada y salida.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.06\textwidth}|p{0.19\textwidth}|p{0.13\textwidth}|p{0.10\textwidth}|p{0.215\textwidth}|p{0.215\textwidth}|}
+	\hline
+	\textbf{Código} & \textbf{Caso de uso} & \textbf{Actores} & \textbf{RF} & \textbf{Datos de entrada principales} & \textbf{Datos de salida principales} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Código} & \textbf{Caso de uso} & \textbf{Actores} & \textbf{RF} & \textbf{Datos de entrada principales} & \textbf{Datos de salida principales} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Catálogo de casos de uso por actor, requisitos y datos principales}\label{tab:casos_uso} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	CU-01 & Registrarse, iniciar y cerrar sesión & Todos; sec. autenticación y correo & RF-01, RF-02, RF-03 & Correo, código OTP o token Google, nombre en registro, token JWT en navegación & Sesión JWT activa, perfil vinculado/activado, permisos por rol y tipo de cuenta \\
+	\hline
+	CU-02 & Gestionar carreras y asignaturas & Administrador & RF-04 & \texttt{Nombre}, \texttt{Codigo}, \texttt{ID\_\allowbreak{}Carrera}, estado \texttt{Activa} & Registros en \texttt{carrera} y \texttt{asignatura}, confirmación o error de duplicidad \\
+	\hline
+	CU-03 & Gestionar dominios institucionales & Administrador & RF-05 & \texttt{Dominio} en minúsculas y operación & Lista actualizada en \texttt{dominio\_\allowbreak{}institucional} \\
+	\hline
+	CU-04 & Gestionar perfiles docentes, administradores y asignaciones & Administrador & RF-06 & \texttt{Nombre}, \texttt{Correo} institucional, \texttt{Rol}, \texttt{Estado}, \texttt{ID\_\allowbreak{}Asignatura} & Perfil pendiente o actualizado y vínculo en \texttt{docente\_\allowbreak{}asignatura} \\
+	\hline
+	CU-05 & Gestionar secciones académicas & Docente & RF-07 & \texttt{Nombre}, \texttt{Periodo}, \texttt{ID\_\allowbreak{}Asignatura}, estado \texttt{Activa} & Registro en \texttt{seccion} o confirmación de cierre \\
+	\hline
+	CU-06 & Invitar estudiantes a una sección & Docente; sec. correo & RF-08 & \texttt{ID\_\allowbreak{}Seccion}, correos institucionales, \texttt{ID\_\allowbreak{}Invitador} & Perfiles pendientes, filas en \texttt{inscripcion} y resumen de envíos \\
+	\hline
+	CU-07 & Responder invitación o registrar retiro & Estud. inst., Docente & RF-09 & \texttt{ID\_\allowbreak{}Seccion}, \texttt{ID\_\allowbreak{}Estudiante}, decisión o retiro & Aviso previo de visibilidad y estado actualizado en \texttt{inscripcion} \\
+	\hline
+	CU-08 & Asignar caso publicado a una sección & Docente; sec. correo & RF-10 & \texttt{ID\_\allowbreak{}Seccion}, \texttt{ID\_\allowbreak{}Caso}, \texttt{Modalidad}, apertura y cierre & Registro en \texttt{asignacion\_\allowbreak{}caso} y avisos operativos enviados \\
+	\hline
+	CU-09 & Responder asignación voluntaria & Estudiante institucional & RF-11 & \texttt{ID\_\allowbreak{}Asignacion}, \texttt{Respuesta} & Fila en \texttt{respuesta\_\allowbreak{}asignacion} con \texttt{Fecha\_\allowbreak{}Respuesta} \\
+	\hline
+	CU-10 & Crear y editar borrador de caso clínico & Docente & RF-12, RF-13 & Metadatos, hechos, competencias, formulaciones, alternativas y vínculos & Versión en \texttt{borrador} con ficha completa y chequeo de consistencia \\
+	\hline
+	CU-11 & Revisar, aprobar, publicar o retirar versión de caso & Docente revisor, Docente autor de la versión, Admin. & RF-14 & \texttt{ID\_\allowbreak{}Version}, acción (enviar, aprobar, devolver, retirar) & Estado actualizado, \texttt{ID\_\allowbreak{}Aprobador}, \texttt{Fecha\_\allowbreak{}Aprobacion} y versión previa reemplazada \\
+	\hline
+	CU-12 & Gestionar guías clínicas, apartados y bloques de retroalimentación & Docente; sec. almacenamiento & RF-15, RF-16 & Metadatos, archivo PDF, apartados, texto y tipo de bloque, asociaciones & PDF con \texttt{Url\_\allowbreak{}Documento}, registros en guía, apartado, bloque y enlaces \\
+	\hline
+	CU-13 & Solicitar borrador asistido desde guía clínica & Docente; sec. lenguaje & RF-17 & \texttt{ID\_\allowbreak{}Guia}, \texttt{ID\_\allowbreak{}Apartado} y parámetros orientativos & Borrador sugerido de ficha y bloques con referencia al apartado de origen \\
+	\hline
+	CU-14 & Iniciar, reanudar o descartar intento & Estudiante & RF-18, RF-25 & \texttt{ID\_\allowbreak{}Caso}, \texttt{ID\_\allowbreak{}Asignacion} o \texttt{ID\_\allowbreak{}Intento}, acción & Intento en curso con versión fijada, estado reanudado o intento abandonado \\
+	\hline
+	CU-15 & Realizar anamnesis por texto o voz & Estudiante; sec. ASR, lenguaje, TTS & RF-19 a RF-22 & Pregunta escrita o flujo temporal de audio y perfil de voz & Pregunta registrada, hecho revelado si corresponde, respuesta en texto y audio \\
+	\hline
+	CU-16 & Solicitar examen físico o complementario & Estudiante & RF-23 & \texttt{ID\_\allowbreak{}Intento} y examen solicitado (\texttt{ID\_\allowbreak{}Hecho}) & Solicitud registrada, hecho revelado único y resultado visible \\
+	\hline
+	CU-17 & Confirmar diagnóstico, tratamiento y justificación opcional & Estudiante & RF-24, RF-26 & Un diagnóstico, al menos un tratamiento, \texttt{Justificacion} opcional & Filas en \texttt{decision\_\allowbreak{}estudiante} e intento marcado como finalizado \\
+	\hline
+	CU-18 & Evaluar intento y revisar retroalimentación fundamentada & Estudiante & RF-27 a RF-30 & Intento finalizado, interacciones, hechos y decisiones & Puntajes parciales, total derivado, competencias, aciertos/omisiones y citas de guías \\
+	\hline
+	CU-19 & Añadir comentario cualitativo sobre intento asignado & Docente asignado & RF-31 & \texttt{ID\_\allowbreak{}Intento} asignado y \texttt{Comentario\_\allowbreak{}Revisor} & Observación, \texttt{ID\_\allowbreak{}Revisor} y \texttt{Fecha\_\allowbreak{}Revision} en \texttt{evaluacion\_\allowbreak{}intento} \\
+	\hline
+	CU-20 & Consultar historial individual y visibilidad & Estudiante & RF-32 & \texttt{ID\_\allowbreak{}Estudiante} y filtros opcionales & Historial de intentos con desglose, retroalimentación y secciones con visibilidad \\
+	\hline
+	CU-21 & Consultar seguimiento y desempeño por sección & Docente & RF-33 & \texttt{ID\_\allowbreak{}Docente}, \texttt{ID\_\allowbreak{}Seccion}, \texttt{ID\_\allowbreak{}Asignacion} & Detalle asignado (1.er intento en plazo), resumen agregado libre y competencias sin nombres \\
+	\hline
+\end{longtable}
+\endgroup
+
+Con el fin de precisar el comportamiento de los procesos nucleares del sistema, las Tablas~\ref{tab:cu_01}, \ref{tab:cu_11} y~\ref{tab:cu_15_18} detallan las especificaciones de los casos de uso críticos de acceso y perfiles (CU-01), validación por pares y publicación (CU-11), y simulación clínica con evaluación determinista (CU-15 y CU-18).
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.2\textwidth}|p{0.74\textwidth}|}
+	\hline
+	\textbf{Elemento} & \textbf{Especificación} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Elemento} & \textbf{Especificación} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Especificación detallada del caso de uso CU-01}\label{tab:cu_01} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	Identificador y nombre & CU-01 — Registrarse, iniciar y cerrar sesión (RF-01, RF-02, RF-03). \\
+	\hline
+	Actores & Principal: estudiante, docente o administrador. Secundarios: servicio de autenticación y servicio de correo transaccional. \\
+	\hline
+	Precondiciones & El usuario cuenta con correo electrónico válido o cuenta de Google y conexión cifrada HTTPS. Los perfiles de docente y administrador deben haber sido precreados, salvo el primer administrador, que se registra en la carga inicial con correo de un dominio institucional previamente cargado. \\
+	\hline
+	Datos de entrada & Dirección de correo en minúsculas, código de verificación OTP o credencial OAuth 2.0 de Google, nombre completo (registro nuevo) y token JWT para cierre de sesión. \\
+	\hline
+	Flujo principal & El usuario elige autenticación por correo (personal o institucional) o por Google; el servicio de autenticación verifica la identidad mediante código OTP enviado por correo o validación OAuth 2.0; el sistema busca el correo en \texttt{perfil\_\allowbreak{}usuario} y, si existe en estado \texttt{pendiente}, vincula \texttt{ID\_\allowbreak{}Cuenta} y lo pasa a \texttt{activo} (si no existe, crea un perfil \texttt{estudiante}); finalmente, consulta \texttt{dominio\_\allowbreak{}institucional} para derivar el tipo de cuenta y entrega un token JWT habilitando las vistas de su rol. Al cerrar sesión, revoca la sesión y el token de refresco y limpia el estado local. \\
+	\hline
+	Flujos alternativos & Si el código OTP es inválido o expira, el acceso se rechaza sin crear perfil. Si el perfil está en estado \texttt{inactivo}, se impide iniciar sesión conservando su historial. \\
+	\hline
+	Postcondiciones y salida & Sesión JWT vigente con \texttt{ID\_\allowbreak{}Usuario}, \texttt{Rol}, \texttt{Estado} y tipo de cuenta definidos, o sesión cerrada sin acceso a pantallas protegidas. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.2\textwidth}|p{0.74\textwidth}|}
+	\hline
+	\textbf{Elemento} & \textbf{Especificación} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Elemento} & \textbf{Especificación} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Especificación detallada del caso de uso CU-11}\label{tab:cu_11} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	Identificador y nombre & CU-11 — Revisar, aprobar, publicar o retirar versión de caso (RF-14). \\
+	\hline
+	Actores & Principal: docente revisor (distinto del autor de la versión), docente autor de la versión o administrador (solo para retiro). \\
+	\hline
+	Precondiciones & Existe una versión en estado \texttt{borrador} con al menos un hecho inicial, formulaciones de anamnesis, una alternativa correcta de diagnóstico y una de tratamiento, competencias válidas y bloques de retroalimentación citados en \texttt{bloque\_\allowbreak{}apartado}. Para aprobar, existe un segundo docente asignado a la asignatura del caso (o cualquier otro docente si el caso es general). \\
+	\hline
+	Datos de entrada & Identificador \texttt{ID\_\allowbreak{}Version}, acción solicitada (enviar a revisión, aprobar, devolver a borrador o retirar) e identificador \texttt{ID\_\allowbreak{}Usuario} del actor autenticado. \\
+	\hline
+	Flujo principal & El autor de la versión la envía a estado \texttt{en\_\allowbreak{}revision}, congelando su contenido clínico y sus bloques asociados hasta que el revisor la devuelva a \texttt{borrador}; un docente distinto del autor de la versión (\texttt{version\_\allowbreak{}caso.ID\_\allowbreak{}Autor}) asignado a la asignatura revisa la ficha clínica y los bloques de retroalimentación; al aprobarla, el sistema registra \texttt{ID\_\allowbreak{}Aprobador} y \texttt{Fecha\_\allowbreak{}Aprobacion}, cambia la versión previa publicada (si existía) a \texttt{reemplazada} y publica la nueva versión en estado \texttt{publicada} (totalmente inmutable). \\
+	\hline
+	Flujos alternativos & Si el revisor detecta errores, devuelve la versión a \texttt{borrador} sin publicarla, descongelando su contenido para su corrección. Si el sistema detecta que el solicitante es el autor de la versión (\texttt{version\_\allowbreak{}caso.ID\_\allowbreak{}Autor}) o es administrador intentando aprobar, rechaza la operación. Ante errores clínicos posteriores, el autor de la versión, otro docente de la asignatura o el administrador pueden pasar la versión publicada a \texttt{retirada} (manteniéndose inmutable) sin afectar intentos previos. \\
+	\hline
+	Postcondiciones y salida & Versión en estado \texttt{publicada} (única vigente por caso) con trazabilidad de aprobador y fecha, o versión \texttt{retirada} no disponible para nuevos intentos. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.2\textwidth}|p{0.74\textwidth}|}
+	\hline
+	\textbf{Elemento} & \textbf{Especificación} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Elemento} & \textbf{Especificación} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Especificación detallada de los casos de uso CU-15 y CU-18}\label{tab:cu_15_18} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	Identificador y nombre & CU-15 y CU-18 — Anamnesis clínica por voz o texto, evaluación determinista y retroalimentación (RF-19 a RF-22 y RF-27 a RF-30). \\
+	\hline
+	Actores & Principal: estudiante (cuenta institucional o personal). Secundarios: servicios ASR, interpretación del lenguaje y TTS. \\
+	\hline
+	Precondiciones & Existe un intento en estado \texttt{en\_\allowbreak{}curso} vinculado a una versión publicada fijada al inicio (para CU-15), o el intento ha sido finalizado confirmando exactamente un diagnóstico y al menos un tratamiento (para CU-18). \\
+	\hline
+	Datos de entrada & En CU-15: pregunta escrita o flujo temporal de audio (sin datos personales), lista cerrada de hechos y perfil de voz de la versión. En CU-18: interacciones, hechos revelados, decisiones confirmadas y parámetros evaluativos de la versión. \\
+	\hline
+	Flujo principal & Durante la anamnesis, si la entrada es por voz, el servicio ASR la transcribe y se descarta el audio; el sistema registra la interacción con su \texttt{Medio\_\allowbreak{}Entrada} (\texttt{voz} o \texttt{texto}) y envía únicamente el texto y la lista cerrada de hechos al clasificador (RS-08); si el resultado corresponde a un hecho válido y respeta su momento de revelación (RS-09), registra la revelación (si es nueva), devuelve la \texttt{Respuesta\_\allowbreak{}Entregada} preescrita en texto y reproduce el audio generado por TTS. Al finalizar y confirmar decisiones, el motor determinista calcula \texttt{Puntaje\_\allowbreak{}Anamnesis}, \texttt{Puntaje\_\allowbreak{}Diagnostico}, \texttt{Puntaje\_\allowbreak{}Tratamiento}, \texttt{Bonificacion\_\allowbreak{}Voz} y resultados por competencia, genera \texttt{retroalimentacion\_\allowbreak{}intento} y muestra cada explicación con su cita de guía y apartado aprobado. \\
+	\hline
+	Flujos alternativos & Si la pregunta no coincide con ningún hecho de la ficha o el clasificador devuelve un valor inválido, se descarta la salida y la paciente indica que no comprende sin aportar datos nuevos. Si se supera la cuota de solicitudes por periodo, se bloquea temporalmente el envío (RS-09). \\
+	\hline
+	Postcondiciones y salida & Historial de interacciones persistido sin audio crudo, evaluación determinista almacenable e inmutable (total derivado por suma), competencias registradas y retroalimentación fundamentada en apartados de guías clínicas. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\section{Modelamiento de Datos}\label{sec:datos}
+
+Para asegurar la integridad referencial, evitar redundancias y facilitar la escalabilidad de la solución, la estructura de persistencia se diseña en dos niveles complementarios y secuenciales: primero el Modelo Entidad-Relación (MER), de carácter conceptual, expuesto en la Figura~\ref{fig:MER}, y luego su transformación al Modelo Relacional (MR) normalizado hasta la Tercera Forma Normal (3FN), presentado en la Figura~\ref{fig:MR}.
+
+El diseño conceptual comprende 22 entidades y 7 relaciones muchos a muchos (M:N), que al transformarse al nivel lógico dan origen a un total de \textbf{29 tablas} y \textbf{52 claves foráneas}: 37 provienen de relaciones uno a muchos, 1 de la relación uno a uno entre el intento y su evaluación, y 14 de las 7 tablas asociativas M:N. La validación entre \texttt{dominio\_\allowbreak{}institucional} y \texttt{perfil\_\allowbreak{}usuario} se resuelve mediante una regla lógica sobre el dominio del correo electrónico, sin clave foránea física.
+
+De las nueve tablas con clave primaria compuesta, siete provienen de relaciones M:N (\texttt{docente\_\allowbreak{}asignatura}, \texttt{respuesta\_\allowbreak{}asignacion}, \texttt{caso\_\allowbreak{}tema}, \texttt{alternativa\_\allowbreak{}hecho}, \texttt{resultado\_\allowbreak{}competencia}, \texttt{decision\_\allowbreak{}estudiante} y \texttt{bloque\_\allowbreak{}apartado}); \texttt{inscripcion} y \texttt{hecho\_\allowbreak{}revelado} son entidades asociativas: tienen clave compuesta, pero se modelan como entidades con relaciones uno a muchos.
+
+El modelo registra, entre otros atributos clave, el medio de entrada de cada pregunta (\texttt{Medio\_\allowbreak{}Entrada}: voz o texto) en \texttt{interaccion}; el autor de cada versión (\texttt{ID\_\allowbreak{}Autor}, clave foránea obligatoria a \texttt{perfil\_\allowbreak{}usuario}, manteniéndose \texttt{caso.\allowbreak{}ID\_\allowbreak{}Autor} como creador original del caso), el aprobador y la fecha de aprobación de cada versión (\texttt{ID\_\allowbreak{}Aprobador}, nulo hasta la aprobación, y \texttt{Fecha\_\allowbreak{}Aprobacion}) en \texttt{version\_\allowbreak{}caso}; la competencia que evalúa cada hecho y cada alternativa (\texttt{ID\_\allowbreak{}Competencia}, nulo cuando no corresponde) en \texttt{hecho\_\allowbreak{}clinico} y \texttt{alternativa}; quién emitió cada invitación (\texttt{ID\_\allowbreak{}Invitador}, obligatorio) en \texttt{inscripcion}; la justificación opcional (\texttt{Justificacion}, nula si se omite) en \texttt{decision\_\allowbreak{}estudiante}; y el desglose de puntajes (\texttt{Puntaje\_\allowbreak{}Anamnesis}, \texttt{Puntaje\_\allowbreak{}Diagnostico}, \texttt{Puntaje\_\allowbreak{}Tratamiento} y \texttt{Bonificacion\_\allowbreak{}Voz}) junto con la revisión cualitativa opcional (\texttt{Comentario\_\allowbreak{}Revisor}, \texttt{Fecha\_\allowbreak{}Revision} e \texttt{ID\_\allowbreak{}Revisor}, nulos cuando no existe revisión manual) en \texttt{evaluacion\_\allowbreak{}intento}.
+
+\subsection*{Normalización en Tercera Forma Normal (3FN)}
+
+La estructura relacional cumple con las tres formas normales exigidas para evitar anomalías de inserción, actualización y borrado.
+
+En cuanto a la Primera Forma Normal (1FN), todos los atributos almacenan valores atómicos e indivisibles; se eliminan listas y columnas repetidas mediante tablas dependientes, tales como \texttt{hecho\_\allowbreak{}clinico}, \texttt{formulacion\_\allowbreak{}hecho}, \texttt{interaccion} y \texttt{apartado\_\allowbreak{}guia}.
+
+Respecto de la Segunda Forma Normal (2FN), en las tablas con clave primaria compuesta (tales como \texttt{docente\_\allowbreak{}asignatura}, \texttt{inscripcion}, \texttt{respuesta\_\allowbreak{}asignacion}, \texttt{caso\_\allowbreak{}tema}, \texttt{alternativa\_\allowbreak{}hecho}, \texttt{hecho\_\allowbreak{}revelado}, \texttt{decision\_\allowbreak{}estudiante}, \texttt{resultado\_\allowbreak{}competencia} y \texttt{bloque\_\allowbreak{}apartado}), cada atributo no clave depende funcionalmente de la totalidad de la clave primaria y no de una fracción de ella.
+
+Finalmente, en relación con la Tercera Forma Normal (3FN), no existen dependencias transitivas entre atributos no clave. Por ejemplo, el nombre y código de una asignatura no se duplican en \texttt{seccion} ni en \texttt{caso}; la condición de cuenta institucional no se almacena en \texttt{perfil\_\allowbreak{}usuario} porque se deriva de \texttt{dominio\_\allowbreak{}institucional}; y en \texttt{evaluacion\_\allowbreak{}intento} se almacenan los puntajes por componente (\texttt{Puntaje\_\allowbreak{}Anamnesis}, \texttt{Puntaje\_\allowbreak{}Diagnostico}, \texttt{Puntaje\_\allowbreak{}Tratamiento} y \texttt{Bonificacion\_\allowbreak{}Voz}), dejando el puntaje total como valor calculado por suma.
+
+\subsection*{Organización por módulos de datos}
+
+La Tabla~\ref{tab:modulos_datos} resume los cinco módulos que conforman el esquema relacional y el módulo analítico, que se calcula sin tablas adicionales. El diccionario de datos detallado (tipos, obligatoriedad, claves, restricciones y descripción de cada atributo) se documenta en el Anexo B del presente informe.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.19\textwidth}|p{0.08\textwidth}|p{0.325\textwidth}|p{0.325\textwidth}|}
+	\hline
+	\textbf{Módulo} & \textbf{Tablas} & \textbf{Entidades / tablas} & \textbf{Propósito} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Módulo} & \textbf{Tablas} & \textbf{Entidades / tablas} & \textbf{Propósito} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Resumen de módulos del modelo de datos}\label{tab:modulos_datos} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	Módulo 1: Usuarios y gestión académica & 9 & \texttt{perfil\_usuario}, \texttt{dominio\_institucional}, \texttt{carrera}, \texttt{asignatura}, \texttt{docente\_asignatura}, \texttt{seccion}, \texttt{inscripcion}, \texttt{asignacion\_caso}, \texttt{respuesta\_asignacion} & Gestiona identidad, rol, estado del perfil y dominios institucionales válidos, y modela la estructura curricular, las secciones, las invitaciones, las asignaciones de casos y las respuestas a tareas voluntarias. \\
+	\hline
+	Módulo 2: Casos clínicos y su contenido & 11 & \texttt{tema\_clinico}, \texttt{caso}, \texttt{caso\_tema}, \texttt{version\_caso}, \texttt{categoria\_ficha}, \texttt{hecho\_clinico}, \texttt{formulacion\_hecho}, \texttt{alternativa}, \texttt{alternativa\_hecho}, \texttt{guia\_clinica}, \texttt{apartado\_guia} & Almacena la ficha clínica cerrada en versiones, su aprobación docente, las relaciones sustenta o contradice, las competencias que evalúa cada hecho y alternativa, y las guías de referencia con sus apartados. \\
+	\hline
+	Módulo 3: Práctica del estudiante & 4 & \texttt{intento}, \texttt{interaccion}, \texttt{hecho\_revelado}, \texttt{decision\_estudiante} & Registra cada intento, las interacciones por voz o texto, las solicitudes de examen, los hechos descubiertos y las alternativas elegidas con su justificación opcional. \\
+	\hline
+	Módulo 4: Evaluación & 2 & \texttt{evaluacion\_intento}, \texttt{resultado\_competencia} & Guarda el desglose determinista de puntajes del intento, la revisión cualitativa opcional del docente y el desempeño por competencia. \\
+	\hline
+	Módulo 5: Retroalimentación & 3 & \texttt{bloque\_retro}, \texttt{bloque\_apartado}, \texttt{retroalimentacion\_intento} & Administra los bloques pedagógicos citables vinculados a apartados de guías y las observaciones emitidas por intento. \\
+	\hline
+	Progreso y seguimiento & 0 & Vistas y consultas calculadas & Genera el historial del estudiante y los paneles agregados del docente sin duplicar datos. \\
+	\hline
+\end{longtable}
+\endgroup
+
+\subsection*{Reglas de negocio e integridad fuera de los diagramas}
+
+Las siguientes reglas complementan las restricciones de clave primaria, foránea y unicidad representadas en los diagramas, y se garantizan mediante restricciones lógicas, disparadores o validaciones de negocio:
+
+\begin{enumerate}
+	\item Cada intento finalizado registra exactamente un diagnóstico y al menos un tratamiento en \texttt{decision\_\allowbreak{}estudiante}.
+	\item Un caso mantiene como máximo una versión en estado \texttt{publicada}; al publicar una nueva, la anterior pasa a estado \texttt{reemplazada} sin afectar a los intentos en curso ni a los históricos. Si se detecta un error clínico, una versión publicada puede pasar a estado \texttt{retirada} por acción del autor de la versión, de otro docente asignado a la asignatura o del administrador; deja de ofrecerse para nuevos intentos, pero conserva los intentos iniciados e históricos.
+	\item Una versión solo pasa a \texttt{publicada} si tiene \texttt{ID\_\allowbreak{}Aprobador} y \texttt{Fecha\_\allowbreak{}Aprobacion}. El aprobador es un usuario con rol \texttt{docente}, distinto del autor de la versión (\texttt{version\_\allowbreak{}caso.\allowbreak{}ID\_\allowbreak{}Autor}) y asignado a la asignatura del caso en \texttt{docente\_\allowbreak{}asignatura}; si el caso es general, basta con que sea otro docente. El administrador no aprueba casos: cuando una asignatura tiene un solo docente, asigna un segundo.
+	\item La inmutabilidad total rige para versiones en estado \texttt{publicada} o \texttt{retirada}: su contenido clínico (hechos, formulaciones, alternativas, relaciones entre alternativas y hechos, y temas del caso) no se modifica y cualquier ajuste exige crear una nueva versión en \texttt{borrador}. En estado \texttt{en\_\allowbreak{}revision}, el contenido queda congelado hasta que el revisor lo devuelva a \texttt{borrador} (RF-14).
+	\item En \texttt{retroalimentacion\_\allowbreak{}intento}, cada fila referencia exclusivamente \texttt{ID\_\allowbreak{}Hecho} o \texttt{ID\_\allowbreak{}Alternativa}, nunca ambos ni ninguno.
+	\item Los hechos clínicos, formulaciones y alternativas registrados en un intento pertenecen a la misma \texttt{ID\_\allowbreak{}Version} de dicho intento.
+	\item La versión de un intento es la versión publicada vigente del caso al momento de iniciarlo, ya sea mediante una asignación o en práctica libre, y no cambia después aunque se publique una versión nueva.
+	\item Solo los estudiantes cuyo dominio de correo consta en \texttt{dominio\_\allowbreak{}institucional} pueden ser invitados a una sección, inscribirse y responder asignaciones; las cuentas personales solo inician intentos de práctica libre sobre casos generales.
+	\item Un caso asociado a una asignatura solo puede asignarse a secciones de esa misma asignatura; un caso general (\texttt{ID\_\allowbreak{}Asignatura} nulo) puede asignarse a cualquier sección.
+	\item Solo los estudiantes con inscripción activa en una sección responden asignaciones y registran intentos ligados a ellas; únicamente las asignaciones con modalidad \texttt{voluntaria} admiten registros en \texttt{respuesta\_\allowbreak{}asignacion}.
+	\item En \texttt{asignacion\_\allowbreak{}caso}, \texttt{Fecha\_\allowbreak{}Cierre} debe ser posterior a \texttt{Fecha\_\allowbreak{}Apertura}. Los intentos ligados a una asignación se inician exclusivamente entre ambas fechas.
+	\item Un estudiante tiene como máximo un intento \texttt{en\_\allowbreak{}curso} por caso; si mantiene un intento abierto en práctica libre e intenta iniciar una asignación del mismo caso (o viceversa), debe finalizarlo o descartarlo primero. Un intento pasa a \texttt{abandonado} cuando el estudiante lo descarta o cuando se cierra la asignación sin que lo haya finalizado.
+	\item En una asignación obligatoria, el primer intento finalizado dentro del plazo es el que se informa al docente como resultado oficial de la asignación; los intentos posteriores quedan como práctica adicional.
+	\item Todo bloque de retroalimentación empleado en una versión publicada se asocia al menos a un apartado en \texttt{bloque\_\allowbreak{}apartado}. Un bloque vinculado a una versión en revisión, publicada o retirada no se edita; para cambiarlo se crea un bloque nuevo y, con él, una nueva versión del caso.
+	\item Los hechos con momento de revelación \texttt{al\_\allowbreak{}inicio} se registran en \texttt{hecho\_\allowbreak{}revelado} con \texttt{ID\_\allowbreak{}Interaccion} nulo; cada hecho se revela una sola vez por intento y los exámenes solo aparecen tras una solicitud explícita del estudiante.
+	\item Las columnas \texttt{ID\_\allowbreak{}Competencia} de \texttt{hecho\_\allowbreak{}clinico} y \texttt{alternativa}, y las filas de \texttt{resultado\_\allowbreak{}competencia}, referencian únicamente registros de \texttt{tema\_\allowbreak{}clinico} cuyo atributo \texttt{Tipo} es igual a \texttt{competencia}.
+	\item Los roles \texttt{docente} y \texttt{administrador} se asignan únicamente a correos de dominios registrados en \texttt{dominio\_\allowbreak{}institucional}, sin excepciones.
+	\item En \texttt{evaluacion\_\allowbreak{}intento}, si existe \texttt{Comentario\_\allowbreak{}Revisor}, deben completarse obligatoriamente \texttt{ID\_\allowbreak{}Revisor} y \texttt{Fecha\_\allowbreak{}Revision}; el revisor debe ser un usuario con rol \texttt{docente} asignado a la asignatura de la sección del intento, y su observación no altera los puntajes deterministas almacenados.
+\end{enumerate}
+
+\subsection*{Matriz de trazabilidad entre requisitos funcionales y tablas}
+
+Las Tablas~\ref{tab:trazabilidad_rf1} y~\ref{tab:trazabilidad_rf2} verifican la trazabilidad bidireccional entre los requisitos funcionales de la Sección~\ref{sec:rf} y las 29 tablas del modelo relacional. Para cada requisito se indican las tablas que escribe o consulta, de modo que ninguna tabla queda sin requisito asociado ni ningún requisito sin soporte de persistencia.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.08\textwidth}|p{0.20\textwidth}|p{0.64\textwidth}|}
+	\hline
+	\textbf{Código} & \textbf{Módulo funcional} & \textbf{Tablas involucradas} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Código} & \textbf{Módulo funcional} & \textbf{Tablas involucradas} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Trazabilidad entre requisitos funcionales y tablas del modelo (RF-01 a RF-17)}\label{tab:trazabilidad_rf1} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	RF-01 & Usuarios y acceso & \texttt{perfil\_usuario}, \texttt{dominio\_institucional} \\
+	\hline
+	RF-02 & Usuarios y acceso & \texttt{perfil\_usuario} \\
+	\hline
+	RF-03 & Usuarios y acceso & \texttt{perfil\_usuario}, \texttt{dominio\_institucional} \\
+	\hline
+	RF-04 & Administración & \texttt{carrera}, \texttt{asignatura} \\
+	\hline
+	RF-05 & Administración & \texttt{dominio\_institucional} \\
+	\hline
+	RF-06 & Administración & \texttt{perfil\_usuario}, \texttt{dominio\_institucional}, \texttt{docente\_asignatura}, \texttt{asignatura} \\
+	\hline
+	RF-07 & Gestión académica & \texttt{seccion}, \texttt{asignatura}, \texttt{docente\_asignatura} \\
+	\hline
+	RF-08 & Gestión académica & \texttt{inscripcion}, \texttt{seccion}, \texttt{perfil\_usuario}, \texttt{dominio\_institucional} \\
+	\hline
+	RF-09 & Gestión académica & \texttt{inscripcion} \\
+	\hline
+	RF-10 & Gestión académica & \texttt{asignacion\_caso}, \texttt{seccion}, \texttt{caso}, \texttt{version\_caso} \\
+	\hline
+	RF-11 & Gestión académica & \texttt{respuesta\_asignacion}, \texttt{asignacion\_caso}, \texttt{inscripcion} \\
+	\hline
+	RF-12 & Casos y guías & \texttt{caso}, \texttt{version\_caso}, \texttt{categoria\_ficha}, \texttt{hecho\_clinico}, \texttt{perfil\_usuario} \\
+	\hline
+	RF-13 & Casos y guías & \texttt{tema\_clinico}, \texttt{caso\_tema}, \texttt{hecho\_clinico}, \texttt{formulacion\_hecho}, \texttt{alternativa}, \texttt{alternativa\_hecho} \\
+	\hline
+	RF-14 & Casos y guías & \texttt{version\_caso}, \texttt{caso}, \texttt{perfil\_usuario}, \texttt{docente\_asignatura} \\
+	\hline
+	RF-15 & Casos y guías & \texttt{guia\_clinica}, \texttt{apartado\_guia} \\
+	\hline
+	RF-16 & Casos y guías & \texttt{bloque\_retro}, \texttt{bloque\_apartado}, \texttt{apartado\_guia}, \texttt{hecho\_clinico}, \texttt{alternativa} \\
+	\hline
+	RF-17 & Casos y guías & \texttt{guia\_clinica}, \texttt{apartado\_guia}, \texttt{version\_caso}, \texttt{hecho\_clinico}, \texttt{formulacion\_hecho}, \texttt{alternativa}, \texttt{bloque\_retro}, \texttt{bloque\_apartado} \\
+	\hline
+\end{longtable}
+\endgroup
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\LTcapwidth}{0.95\textwidth}
+\begin{longtable}{|p{0.08\textwidth}|p{0.20\textwidth}|p{0.64\textwidth}|}
+	\hline
+	\textbf{Código} & \textbf{Módulo funcional} & \textbf{Tablas involucradas} \\
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Código} & \textbf{Módulo funcional} & \textbf{Tablas involucradas} \\
+	\hline
+	\endhead
+	\endfoot
+	\noalign{\vspace{8pt}}
+	\caption{Trazabilidad entre requisitos funcionales y tablas del modelo (RF-18 a RF-33)}\label{tab:trazabilidad_rf2} \\
+	\noalign{\vspace{10pt}}
+	\endlastfoot
+	RF-18 & Resolución del caso & \texttt{caso}, \texttt{version\_caso}, \texttt{asignacion\_caso}, \texttt{inscripcion}, \texttt{intento}, \texttt{hecho\_clinico}, \texttt{hecho\_revelado} \\
+	\hline
+	RF-19 & Resolución del caso & \texttt{interaccion}, \texttt{intento} \\
+	\hline
+	RF-20 & Resolución del caso & \texttt{interaccion}, \texttt{intento} \\
+	\hline
+	RF-21 & Resolución del caso & \texttt{interaccion}, \texttt{formulacion\_hecho}, \texttt{hecho\_clinico}, \texttt{hecho\_revelado} \\
+	\hline
+	RF-22 & Resolución del caso & \texttt{version\_caso}, \texttt{formulacion\_hecho}, \texttt{interaccion} \\
+	\hline
+	RF-23 & Resolución del caso & \texttt{interaccion}, \texttt{hecho\_clinico}, \texttt{hecho\_revelado} \\
+	\hline
+	RF-24 & Resolución del caso & \texttt{intento}, \texttt{decision\_estudiante}, \texttt{alternativa} \\
+	\hline
+	RF-25 & Resolución del caso & \texttt{intento}, \texttt{interaccion}, \texttt{hecho\_revelado} \\
+	\hline
+	RF-26 & Resolución del caso & \texttt{decision\_estudiante} \\
+	\hline
+	RF-27 & Evaluación y retroalimentación & \texttt{intento}, \texttt{evaluacion\_intento}, \texttt{resultado\_competencia}, \texttt{interaccion}, \texttt{hecho\_clinico}, \texttt{hecho\_revelado}, \texttt{alternativa}, \texttt{decision\_estudiante}, \texttt{tema\_clinico} \\
+	\hline
+	RF-28 & Evaluación y retroalimentación & \texttt{retroalimentacion\_intento}, \texttt{hecho\_revelado}, \texttt{decision\_estudiante}, \texttt{hecho\_clinico}, \texttt{alternativa} \\
+	\hline
+	RF-29 & Evaluación y retroalimentación & \texttt{retroalimentacion\_intento}, \texttt{bloque\_retro}, \texttt{bloque\_apartado}, \texttt{apartado\_guia}, \texttt{guia\_clinica} \\
+	\hline
+	RF-30 & Evaluación y retroalimentación & \texttt{interaccion}, \texttt{evaluacion\_intento} \\
+	\hline
+	RF-31 & Evaluación y retroalimentación & \texttt{evaluacion\_intento}, \texttt{intento}, \texttt{asignacion\_caso}, \texttt{seccion}, \texttt{perfil\_usuario}, \texttt{docente\_asignatura} \\
+	\hline
+	RF-32 & Progreso y seguimiento & \texttt{intento}, \texttt{evaluacion\_intento}, \texttt{retroalimentacion\_intento}, \texttt{inscripcion} \\
+	\hline
+	RF-33 & Progreso y seguimiento & \texttt{intento}, \texttt{evaluacion\_intento}, \texttt{resultado\_competencia}, \texttt{tema\_clinico}, \texttt{inscripcion}, \texttt{asignacion\_caso}, \texttt{seccion}, \texttt{docente\_asignatura} \\
+	\hline
+\end{longtable}
+\endgroup
+
+\subsection*{Extensiones previstas del modelo}
+
+La estructura normalizada admite futuras ampliaciones mediante nuevas tablas sin rediseñar los módulos base: tablas de logros y niveles de dificultad, parámetros de dificultad por fases y tolerancia de preguntas, pautas de evaluación de comunicación del estudiante, salas y participantes para la modalidad colaborativa, adjuntos de imágenes clínicas, historial persistente de avisos, registro del origen de cada dato de una ficha (escrito por el docente o propuesto por el asistente), registro general de auditoría e historial detallado de revisiones por versión.
+
+\begin{landscape}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.95\linewidth,height=0.80\textheight,keepaspectratio]{images/Modelo_Entidad_Relacion.png}
+		\caption{Modelo Entidad-Relación del sistema (22 entidades y 7 relaciones M:N)}
+		\label{fig:MER}
+	\end{figure}
+\end{landscape}
+
+\begin{landscape}
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.95\linewidth,height=0.80\textheight,keepaspectratio]{images/ModeloRelacional.png}
+		\caption{Modelo Relacional normalizado en Tercera Forma Normal (3FN) con 29 tablas y 52 claves foráneas}
+		\label{fig:MR}
+	\end{figure}
+\end{landscape}
